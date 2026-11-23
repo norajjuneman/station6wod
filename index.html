@@ -39,6 +39,34 @@ select,input{background:#141a20;border-color:#52616e;min-height:46px}.time{font-
 #mobility .mob-intro{margin:22px 0 18px}#mobility .mob-intro h1{margin:6px 0}#mobility .mob-green{color:#79c5a1}#mobility .mob-banner{display:flex;align-items:center;gap:14px;background:#20312e;border-color:#39554b}#mobility .mob-banner p{margin:5px 0 0;line-height:1.5}#mobility .mob-icon{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:12px;background:#293c36;color:#79c5a1}#mobility .mob-icon svg{width:25px;height:25px}#mobility .mob-group{padding:0;overflow:hidden;margin:10px 0}#mobility .mob-group summary{display:flex;align-items:center;gap:12px;padding:15px;cursor:pointer;list-style:none;min-height:80px}#mobility .mob-group summary::-webkit-details-marker{display:none}#mobility .mob-group summary:focus-visible{outline:2px solid #79c5a1;outline-offset:-3px}#mobility .mob-copy{flex:1;min-width:0}#mobility .mob-copy strong{display:block;font-size:16px}#mobility .mob-copy span{display:block;margin-top:4px;line-height:1.4}#mobility .mob-chevron{width:18px;height:18px;color:#aebbc7;flex:none;transition:transform .15s}#mobility details[open] .mob-chevron{transform:rotate(180deg)}#mobility .mob-list{padding:0 14px 14px;display:grid;gap:8px}#mobility .mob-move{background:#141b22;border:1px solid #34424f;border-radius:10px;padding:12px}#mobility .mob-move h3{font-size:15px;margin:5px 0}#mobility .mob-move .tag{color:#79c5a1}#mobility .mob-footer{text-align:center;margin:25px 0;color:#aebbc7}@media(max-width:360px){#mobility .mob-group summary{padding:12px;gap:8px}#mobility .mob-icon{width:36px;height:36px}}
 
 #history .history-intro{margin:22px 0 18px}#history .history-intro .eyebrow{color:#ff9d32}#history .history-intro p{margin:8px 0;color:#aebbc7}.history-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}.history-stat{background:#1d252d;border:1px solid #34424f;border-radius:13px;padding:15px;min-width:0}.history-stat svg{width:23px;height:23px;color:#ff9d32}.history-stat.partial svg{color:#75b7e4}.history-stat strong{display:block;font-size:32px;font-variant-numeric:tabular-nums;line-height:1.2;margin:8px 0 4px}.history-stat small{color:#aebbc7;font-size:12px}.history-record{display:flex;align-items:center;gap:12px;background:#1d252d;border:1px solid #34424f;border-left:4px solid var(--history-accent,#ff9d32);border-radius:12px;padding:14px;margin:9px 0}.history-record[data-kind="power"]{--history-accent:#f07870}.history-record[data-kind="endurance"]{--history-accent:#75b7e4}.history-record[data-kind="mobility"]{--history-accent:#79c5a1}.history-record[data-kind="unknown"]{--history-accent:#94a3b8}.history-record-copy{flex:1;min-width:0;overflow-wrap:anywhere}.history-record-copy time{display:block;color:#aebbc7;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}.history-record-copy strong{display:block;font-size:15px}.history-status{font-size:12px;color:#79c5a1;margin-top:5px}.history-record.partial .history-status{color:#ffbd64}.history-record>svg{width:23px;height:23px;flex:none;color:#79c5a1}.history-record.partial>svg{color:#ffbd64}.history-empty{text-align:center;padding:28px 16px;background:#1d252d;border:1px dashed #40505d;border-radius:14px}.history-empty svg{width:38px;height:38px;color:#ff9d32;margin-bottom:9px}.history-empty p{font-size:13px;line-height:1.5;color:#aebbc7}.history-privacy{display:flex;align-items:flex-start;gap:9px;color:#aebbc7;font-size:12px;line-height:1.5;border-top:1px solid #34424f;padding-top:15px;margin-top:20px}.history-privacy svg{width:17px;height:17px;flex:none}
+  
+/* Exercise weight tracking */
+.weight-tracker {
+  margin-top: 12px;
+  padding: 12px;
+  background: #101419;
+  border: 1px solid #34424f;
+  border-radius: 10px;
+}
+
+.weight-tracker p {
+  margin: 0 0 10px;
+}
+
+.weight-tracker label {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.weight-tracker input {
+  margin-top: 6px;
+}
+
+.save-weight-btn {
+  width: 100%;
+  margin-top: 4px;
+}
+
 </style>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -105,6 +133,48 @@ select,input{background:#141a20;border-color:#52616e;min-height:46px}.time{font-
 // Date, Title, Focus, Minutes, Equipment, Rounds, Exercises columns.
   const LIBRARY_CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vQUyytxzJC7KkFtwbf8JGkEbIJzetL6e506swvrTXk-rBi8mtRk1KVEmKigCfOj9fNj8dl4SMBCaBO5/pub?gid=381688678&single=true&output=csv';
 const SHEET_CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vQUyytxzJC7KkFtwbf8JGkEbIJzetL6e506swvrTXk-rBi8mtRk1KVEmKigCfOj9fNj8dl4SMBCaBO5/pub?gid=0&single=true&output=csv';
+  
+const WEIGHT_LOG_KEY = 'stationWodWeightLog';
+
+
+function saveExerciseWeight(exerciseName, weight) {
+  const log = {};
+
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(WEIGHT_LOG_KEY) || '{}'
+    );
+
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+      Object.assign(log, saved);
+    }
+  } catch (error) {
+    console.warn('Unable to read previous weights:', error);
+  }
+
+  log[exerciseName.trim().toLowerCase()] = {
+    weight: Number(weight),
+    date: new Date().toISOString()
+  };
+
+  localStorage.setItem(WEIGHT_LOG_KEY, JSON.stringify(log));
+}
+
+
+function getExerciseWeight(exerciseName) {
+  try {
+    const log = JSON.parse(
+      localStorage.getItem(WEIGHT_LOG_KEY) || '{}'
+    );
+
+    return log[exerciseName.trim().toLowerCase()] || null;
+  } catch (error) {
+    console.warn('Unable to read saved weight:', error);
+    return null;
+  }
+}
+
+
 const mobility=[['Neck','Gentle neck turns','5 per side','Sit upright and slowly turn your head left and right without forcing the motion.'],['Shoulders','Wall slides','10 reps','Slide your arms upward along a wall within a comfortable range. Keep your ribs relaxed.'],['Upper back','Open-book rotations','8 per side','Lie on your side with knees bent and gently open your top arm and chest. Keep the rotation comfortable.'],['Chest','Doorway pec stretch','30 seconds per side','Rest a forearm against a doorway and gently turn away until a mild chest stretch is felt.'],['Wrists','Wrist circles','10 each direction','Relax your hands and trace slow circles with your wrists.'],['Lower back','Cat-cow','8–10 reps','On hands and knees, gently round and arch your back within a comfortable range.'],['Hips','90/90 hip switches','8 per side',"Use a small comfortable range; skip during a flare if painful."],['Hip flexors','Half-kneeling hip flexor stretch','30 seconds per side',"Keep the pelvis neutral and gently shift forward without forcing the stretch."],['Glutes','Figure-four stretch','30 seconds per side',"Skip if it reproduces outer-hip pain."],['Hamstrings','Standing hamstring stretch','30 seconds per side',"Rest your heel on a low stable surface and gently hinge at your hips with your back neutral."],['Quadriceps','Standing quad stretch','30 seconds per side',"Hold a sturdy support and gently bring your heel toward your buttocks without arching your back."],['Knees','Controlled knee extensions','10 per side',"Sit on a stable chair and slowly straighten one knee within a comfortable range, then lower."],['Ankles','Knee-to-wall rocks','10 per side',"Face a wall and gently move your knee toward it over your toes while keeping your heel down."],['Calves','Wall calf stretch','30 seconds per side',"Place one foot behind you, keep its knee straight and heel down, and gently lean toward the wall."],["Hips", "Supine Heel Slides", "10 reps per side", "Lie on your back and slide one heel toward your buttocks, then return slowly."],["Hips", "Supported Hip Circles", "5 reps each direction per leg", "Hold a sturdy support and make small, comfortable circles. Avoid sinking into the stance hip."],["Hips", "Supine Pelvic Tilts", "10–12 reps", "Lie with knees bent and gently tilt the pelvis forward and backward."],["Hips", "Quadruped Rock-backs", "8–10 reps", "On hands and knees, slowly rock toward your heels within a comfortable range."],["Hips", "Bent-Knee Fallouts", "8 reps per side", "Lie on your back with knees bent. Let one knee drift outward gently, keeping the pelvis still."],["Hips", "Supported Forward and Backward Leg Swings", "10 reps per leg", "Hold a sturdy support and gently move one leg forward and back without momentum."],["Hips", "Adductor Rock-backs", "8 reps per side", "On hands and knees, extend one leg sideways and gently rock back. Introduce only as tolerated."],["Upper back", "Thread the Needle", "8 reps per side", "On hands and knees, gently slide one arm under the other and rotate your upper back. Return slowly."],["Upper back", "Seated Thoracic Rotation", "8 reps per side", "Sit upright with feet planted and arms crossed. Gently turn your chest while keeping your pelvis still."],["Upper back", "Child’s Pose with Reach", "20 seconds per side", "From hands and knees, rock toward your heels and walk your hands slightly to one side. Skip if knees or hips hurt."],["Lower back", "Single Knee-to-Chest", "20 seconds per side", "Lie on your back and gently draw one knee toward your chest, holding behind the thigh. Do not force the stretch."],["Lower back", "Supine Lower Trunk Rotation", "8 reps per side", "Lie with knees bent and feet planted. Let both knees drift a small distance to one side, then return."],["Lower back", "Seated Cat-Cow", "8–10 reps", "Sit with hands on thighs. Gently round your back, then lift your chest without forcing an arch."],["Upper back", "Thoracic Extension over Chair", "8 reps", "Sit in a stable chair with its back supporting your upper back. Gently extend over the backrest without arching your lower back."],["Lower back", "Standing Side Bend", "5 reps per side", "Stand upright and gently lean to one side without twisting or reaching into pain."],["Neck", "Chin Tucks", "10 reps", "Sit upright and gently draw your chin straight back. Keep your eyes level."],["Neck", "Upper Trapezius Stretch", "20 seconds per side", "Gently tilt your ear toward one shoulder while relaxing the opposite shoulder. Do not pull on your head."],["Neck", "Levator Scapulae Stretch", "20 seconds per side", "Turn slightly toward one armpit and gently nod downward. Avoid pulling on your neck."],["Shoulders", "Controlled Shoulder Circles", "5 each direction", "Slowly circle your shoulders forward and backward without shrugging forcefully."],["Shoulders", "Shoulder Pendulums", "10 each direction", "Support yourself with one hand, lean forward and let the other arm hang. Gently sway your body to create small circles."],["Shoulders", "Cross-Body Shoulder Stretch", "20 seconds per side", "Guide one arm across your chest with the other hand. Stop if the shoulder pinches."],["Shoulders", "Supported Bench Lat Stretch", "20 seconds", "Place your hands on a stable bench and gently hinge back until a mild stretch is felt. Keep your back comfortable."],["Shoulders", "Supine Shoulder Flexion", "10 reps", "Lie on your back and slowly raise your arms overhead within a comfortable range without arching your back."],["Wrists", "Wrist Flexor Stretch", "20 seconds per side", "Extend one arm palm up. Gently guide the fingers downward with your other hand."],["Wrists", "Wrist Extensor Stretch", "20 seconds per side", "Extend one arm palm down. Gently guide the hand downward without forcing the wrist."],["Hands", "Finger Tendon Glides", "5 cycles", "Move slowly through straight fingers, hook fist, full fist, tabletop and straight fist positions. Return to straight fingers between positions."],["Forearms", "Forearm Rotations", "10 reps per side", "Keep your elbow bent at your side and slowly turn your palm upward and downward."],["Hamstrings", "Supine Active Hamstring Stretch", "10 reps per side", "Lie on your back, support one thigh with your hands and slowly straighten and bend the knee within a comfortable range."],["Hamstrings", "Seated Hamstring Stretch", "20 seconds per side", "Sit on a stable chair, extend one leg with heel down and gently hinge forward at your hips."],["Quadriceps", "Side-Lying Quad Stretch", "20 seconds per side", "Lie on your side and gently guide the top heel toward your buttocks. Skip if lying on your side causes hip pain."],["Knees", "Seated Knee Flexion", "10 reps per side", "Sit on a stable chair and slowly slide one foot backward beneath the chair, then return."],["Ankles", "Ankle Circles", "10 each direction", "Sit with one foot lifted and trace slow circles with the ankle."],["Ankles", "Ankle Alphabet", "1 cycle per foot", "Sit with your foot lifted and trace the alphabet with your toes using comfortable ankle motion."],["Ankles", "Seated Ankle Pumps", "15 reps per side", "Sit with your leg supported and gently point your foot away, then pull your toes toward your shin."],["Calves", "Bent-Knee Calf Stretch", "30 seconds per side", "Face a wall with one foot behind you. Keep the back heel down and gently bend the back knee."],["Feet", "Plantar Fascia Stretch", "20 seconds per side", "Sit and rest one foot across the opposite thigh if comfortable. Gently draw the toes toward the shin until a mild stretch is felt."],["Feet", "Seated Toe Flexion and Extension", "10 reps", "Sit with feet supported and gently curl and straighten your toes without forcing or gripping."],["Feet", "Gentle Great Toe Stretch", "20 seconds per side", "Sit and support your foot. Gently lift the great toe with your fingers until a mild stretch is felt."]];
 const $=id=>document.getElementById(id);
   // Audible timer alerts
@@ -269,6 +339,7 @@ async function loadWarmupLibrary() {
     console.warn('Warmup Library:', error);
   }
 }
+
 function renderExercise([name, dose]) {
   const info = exerciseDetails.get(normalizeExercise(name)) || {};
   const parts = String(dose || '').split(' — ');
@@ -281,14 +352,57 @@ function renderExercise([name, dose]) {
     ['Easier alternative', info['easier alternative']],
     ['Alternative instructions', info['alternative instructions']]
   ].filter(([, value]) => value);
+
+  const previous = getExerciseWeight(name);
+  const exerciseKey = encodeURIComponent(name);
+
   return `<div class="exercise-entry">
     <div class="exercise"><strong>${escapeHTML(name)}</strong><span class="muted">${escapeHTML(shortDose)}</span></div>
     ${note ? `<p class="exercise-note small muted">${escapeHTML(note)}</p>` : ''}
+
+    <div class="weight-tracker">
+      <p class="small muted">Previous weight: ${previous ? escapeHTML(String(previous.weight)) + ' lb' : 'Not recorded'}</p>
+      <label class="small">Weight used (lb)
+        <input type="number" min="0" step="any" class="weight-input" data-exercise="${exerciseKey}" placeholder="Enter weight">
+      </label>
+      <button type="button" class="btn secondary save-weight-btn" data-exercise="${exerciseKey}">Save Weight</button>
+    </div>
+
     <details class="exercise-info"><summary>Instructions &amp; easier alternative</summary>
       ${fields.length ? fields.map(([label,value]) => `<h4>${escapeHTML(label)}</h4><p class="muted small">${escapeHTML(value)}</p>`).join('') : '<p class="muted small">Exercise details unavailable in the published library.</p>'}
     </details>
   </div>`;
 }
+
+document.addEventListener('click', function(event) {
+  const button = event.target.closest('.save-weight-btn');
+  if (!button) return;
+
+  const tracker = button.closest('.weight-tracker');
+  const input = tracker.querySelector('.weight-input');
+  const weight = Number(input.value);
+  const exerciseName = decodeURIComponent(button.dataset.exercise);
+
+  if (!input.value.trim() || !Number.isFinite(weight) || weight <= 0) {
+    alert('Please enter a valid weight greater than zero.');
+    return;
+  }
+
+  try {
+    saveExerciseWeight(exerciseName, weight);
+
+    tracker.querySelector('p').textContent =
+      'Previous weight: ' + weight + ' lb';
+
+    button.textContent = 'Saved!';
+    setTimeout(() => {
+      button.textContent = 'Save Weight';
+    }, 2000);
+  } catch (error) {
+    alert('Unable to save weight on this device.');
+  }
+});
+
 
 let scheduled=[],today=null,activeWorkout=null;
 
