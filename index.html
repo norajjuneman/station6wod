@@ -90,13 +90,27 @@ select,input{background:#141a20;border-color:#52616e;min-height:46px}.time{font-
 .console-options,.workout-list{margin-top:12px;color:#aebbc7}.console-options summary,.workout-list summary{cursor:pointer;padding:12px 0;font-size:13px;font-weight:600}.console-options .btn{box-shadow:none;font-weight:600}.console-options #timerHint{line-height:1.5}
 #activeWorkoutHeader{box-shadow:none;background:transparent;border:0;padding:8px 0;margin:12px 0}#activeWorkoutHeader .eyebrow{letter-spacing:.5px;font-weight:600}#activeWorkoutHeader h2{margin:5px 0;font-size:19px}
 #activeWorkoutPanel{box-shadow:none}#activeWorkoutPanel .workout-list{margin-top:0}
+
+/* D2: active screen refinements; retain all controls and timer state. */
+.workout-console #timerDisplayDial{width:min(100%,182px);margin:6px auto 4px}
+.workout-console #timerDisplayDial .time{font-size:clamp(40px,10vw,51px)}
+#emomMovement h2{font-size:clamp(28px,6vw,38px);overflow-wrap:anywhere;margin:7px 0}
+#emomMovement .current-dose{font-size:clamp(22px,5vw,26px);line-height:1.3}
+#emomMovement p.small{font-size:14px;line-height:1.45}
+#emomMovement .eyebrow{font-size:13px}
+.workout-console #timerState:empty{display:none}
+.workout-actions .quiet-action,.workout-actions #amrapUndo{background:#202830;border:1px solid #34424f;flex:1 1 0;min-height:48px;border-radius:10px;font-size:15px}
+.workout-actions #amrapUndo:disabled{opacity:.45}
+.workout-console .console-options summary,.workout-list summary{min-height:44px;font-size:14px}
+.workout-console #phaseStrip.compact-active{display:none}
+#amrapNext{min-height:54px}
 </style>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Station WOD">
-</head><body><main><header class="top"><div class="brand"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 3 72 19V48Q65 66 40 77 15 66 8 48V19Z" fill="none" stroke="#ff9d32" stroke-width="3"/><path d="M40 14C45 29 59 31 58 46 58 58 49 65 40 65 27 65 20 55 22 45 23 39 29 33 32 29 30 42 38 43 40 35 43 28 42 20 40 14Z" fill="#ff9d32"/><path d="M40 40C44 48 49 50 46 57Q40 66 34 57 29 50 40 40" fill="#101419"/></svg><span>STATION WOD<small>TRAIN FOR THE CALL.</small></span></div><div class="eyebrow muted">CREW FITNESS</div></header><div style="text-align:right;font-size:10px;color:#aebbc7;margin:2px 0 8px">Build D1 · Clean workout interface</div>
+</head><body><main><header class="top"><div class="brand"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 3 72 19V48Q65 66 40 77 15 66 8 48V19Z" fill="none" stroke="#ff9d32" stroke-width="3"/><path d="M40 14C45 29 59 31 58 46 58 58 49 65 40 65 27 65 20 55 22 45 23 39 29 33 32 29 30 42 38 43 40 35 43 28 42 20 40 14Z" fill="#ff9d32"/><path d="M40 40C44 48 49 50 46 57Q40 66 34 57 29 50 40 40" fill="#101419"/></svg><span>STATION WOD<small>TRAIN FOR THE CALL.</small></span></div><div class="eyebrow muted">CREW FITNESS</div></header><div style="text-align:right;font-size:10px;color:#aebbc7;margin:2px 0 8px">Build D2 · Refined workout interface</div>
 <section id="today"><div class="hero" id="todayHero"><div class="eyebrow accent" id="dateLabel"></div><h1 id="workoutTitle">Loading workouts…</h1><div class="muted" id="workoutFocus"></div><div id="pills"></div><div class="status muted" id="syncStatus" role="status">Connecting to Google Sheets…</div><button class="btn wide" id="startWorkout">START WORKOUT</button></div><div class="panel" id="todayCircuit"><h2>Today's Workout</h2><div id="exercises"></div></div><button class="btn secondary wide" id="completeWorkout">✓ Mark workout complete</button><div id="recoveryDashboard" class="hide"><h2 class="dashboard-heading">Next scheduled workout</h2><div class="panel next-card" id="nextWorkoutCard"></div><h2 class="dashboard-heading">Stay ready</h2><div class="ready-grid"><button type="button" class="panel ready-link" id="recoveryMobility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><strong>Mobility</strong><span>Active recovery</span></button><button type="button" class="panel ready-link" id="recoveryTimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l3 2M9 2h6"/></svg><strong>Quick timer</strong><span>Train independently</span></button></div></div></section>
 <section id="week" class="hide"><h1>Training Schedule</h1><p class="muted">48/96 duty rotation · Select a date to preview training.</p><div class="panel month-panel"><div class="month-head"><button class="btn secondary" id="previousWeeks" type="button" aria-label="Previous month">‹</button><h2 id="calendarRange" aria-live="polite"></h2><button class="btn secondary" id="nextWeeks" type="button" aria-label="Next month">›</button></div><button class="btn secondary month-today" id="calendarToday" type="button">Today</button><div id="monthGrid" class="month-grid" role="group" aria-label="Calendar dates"></div><div class="month-legend"><span data-kind="strength">Strength</span><span data-kind="power">Power</span><span data-kind="endurance">Endurance</span><span data-kind="mobility">Mobility</span><span>✓ Completed</span></div></div><div id="weekItems"></div></section>
 <section id="timers" class="hide">
@@ -133,7 +147,7 @@ select,input{background:#141a20;border-color:#52616e;min-height:46px}.time{font-
   <p id="warmupNextMovement" class="small muted"></p>
   <details class="warmup-sequence"><summary>View full warmup sequence</summary><div id="warmupPlanList"></div></details>
 </div>
-  <details class="console-options"><summary>Workout controls &amp; settings</summary><button class="btn secondary wide hide" id="amrapEnable" type="button" aria-pressed="false">Enable movement tracking</button><button class="btn secondary wide" id="timerReset">Reset timer</button><div class="timer-utilities"><button class="btn secondary wide" id="soundToggle" type="button" aria-pressed="true">🔊 Sound: ON</button>
+  <details class="console-options"><summary>Workout settings</summary><button class="btn secondary wide hide" id="amrapEnable" type="button" aria-pressed="false">Enable movement tracking</button><button class="btn secondary wide" id="timerReset">Reset timer</button><div class="timer-utilities"><button class="btn secondary wide" id="soundToggle" type="button" aria-pressed="true">🔊 Sound: ON</button>
   <p id="wakeLockStatus" class="small muted"
    style="text-align:center" role="status">
   Screen awake: Standby
@@ -809,6 +823,7 @@ function drawTimerAppearance(){
  $('timerDisplayLabel').textContent=label;
  $('timerDisplayDial').dataset.phase=label.toLowerCase();
  $('phaseStrip').classList.toggle('hide',!isCircuit);
+ $('phaseStrip').classList.toggle('compact-active',!warm&&timer.hasStarted&&timer.remaining>0&&!interrupted);
  $('warmupPhase').classList.toggle('active',warm&&timer.remaining>0);
  $('warmupPhase').classList.toggle('done',warm&&timer.remaining===0);
  $('circuitPhase').classList.toggle('active',!warm&&timer.remaining>0);
@@ -841,7 +856,7 @@ function drawAMRAP(panel,entries){
  panel.classList.remove('hide');
  const summary=`<p class="small muted">Completed rounds: ${rounds} · Completed movements: ${count} · Extra movements: ${index}</p>`;
  const current=moves[index],next=moves[(index+1)%n];
- const copy=!timer.remaining?`<div class="eyebrow accent">AMRAP RESULTS</div><h2>${rounds} rounds + ${index} movements</h2>${summary}`:!enabled?summary:`<div class="eyebrow accent">Round ${rounds+1} · Exercise ${index+1} of ${n}</div><h2>${escapeHTML(current[0])}</h2><div class="current-dose">${escapeHTML(current[1])}</div><p class="small muted">UP NEXT: ${escapeHTML(next[0])} — ${escapeHTML(next[1])}</p><div class="round-progress" aria-hidden="true">${moves.map((_,i)=>`<span class="${i===index?'now':i<index?'done':''}"></span>`).join('')}</div>`;
+ const copy=!timer.remaining?`<div class="eyebrow accent">AMRAP RESULTS</div><h2>${rounds} rounds + ${index} movements</h2>${summary}`:!enabled?summary:`<div class="eyebrow accent">Round ${rounds+1} · Exercise ${index+1} of ${n}</div><h2>${escapeHTML(current[0])}</h2><div class="current-dose">${escapeHTML(current[1])}</div><p class="small muted">Next: ${escapeHTML(next[0])} — ${escapeHTML(next[1])}</p><div class="round-progress" aria-hidden="true">${moves.map((_,i)=>`<span class="${i===index?'now':i<index?'done':''}"></span>`).join('')}</div>`;
  if(panel.innerHTML!==copy)panel.innerHTML=copy;
  if(enabled&&timer.remaining&&entries[index]){entries[index].classList.add('current-emom');entries[index].setAttribute('aria-current','step');}
 }
@@ -875,11 +890,11 @@ const m=mode();$('timerDisplay').textContent=fmt(timer.remaining);let phase=time
  const index=minute%moves.length,current=moves[index],next=moves[(minute+1)%moves.length];
  emomPanel.classList.remove('hide');
  const mp=guided?mobilityPhase(current,elapsed):null;
- const copy=`<div class="eyebrow accent">${interrupted?'INTERRUPTED · ':''}CURRENT MOVEMENT</div><h2>${escapeHTML(current[0])}</h2><div class="current-dose">${mp?mp.label+" · "+fmt(mp.left):escapeHTML(current[1])}</div>${mp?'<p class="small muted">Move gently; stop if painful. No rep target.</p>':''}<p class="small muted">${timer.remaining>left?'UP NEXT: '+escapeHTML(next[0])+' — '+escapeHTML(next[1]):'FINAL MINUTE'}</p>`;
+ const copy=`<div class="eyebrow accent">${interrupted?'INTERRUPTED · ':''}CURRENT MOVEMENT</div><h2>${escapeHTML(current[0])}</h2><div class="current-dose">${mp?mp.label+" · "+fmt(mp.left):escapeHTML(current[1])}</div>${mp?'<p class="small muted">Move gently; stop if painful. No rep target.</p>':''}<p class="small muted">${timer.remaining>left?'Next: '+escapeHTML(next[0])+' — '+escapeHTML(next[1]):'FINAL MINUTE'}</p>`;
  if(emomPanel.innerHTML!==copy)emomPanel.innerHTML=copy;
  if(entries[index]){entries[index].classList.add('current-emom');entries[index].setAttribute('aria-current','step');}
  }
- }else if(m==='tabata'||m==='intervals'){$('timerState').textContent=phase?`${phase.name} · ${fmt(timer.segmentRemaining)}`:'Ready'}else $('timerState').textContent=timer.running?'Running':'Ready'}
+ }else if(m==='tabata'||m==='intervals'){$('timerState').textContent=phase?`${phase.name} · ${fmt(timer.segmentRemaining)}`:'Ready'}else $('timerState').textContent=timer.running?'':timer.hasStarted?'Paused':'Ready'}
 
 $('amrapEnable').addEventListener('click',()=>{if(interrupted||!timer.remaining)return;timer.amrapEnabled=!timer.amrapEnabled;drawTimer();});
 function advanceAMRAP(delta){if(interrupted||mode()!=='amrap'||!timer.amrapEnabled||!timer.running)return;tick();if(!timer.running||!timer.remaining)return;timer.amrapCount=Math.max(0,(timer.amrapCount||0)+delta);drawTimer();}
