@@ -68,6 +68,7 @@ select,input{background:#141a20;border-color:#52616e;min-height:46px}.time{font-
 }
 
 #emomMovement{border:2px solid var(--ember);background:#ff9d3210;margin:10px 0 16px}#emomMovement h2{font-size:25px;margin:6px 0}#emomMovement .current-dose{font-size:19px;font-weight:750}#activeWorkoutExercises .exercise-entry.current-emom{border:2px solid var(--ember);background:#ff9d3218}#activeWorkoutExercises .exercise-entry.current-emom:before{color:var(--ember)}#activeWorkoutExercises .current-emom .exercise strong{color:#ffbb72}
+#emomMovement.mobility-emom{border-color:#79c5a1;background:#79c5a110}#emomMovement.mobility-emom .accent,#emomMovement.mobility-emom .current-dose{color:#79c5a1}#timerDisplayDial[data-phase=mobility]{--ring:#79c5a1}#activeWorkoutExercises.mobility-emom .current-emom{border-color:#79c5a1;background:#79c5a110}#activeWorkoutExercises.mobility-emom .current-emom .exercise strong,#activeWorkoutExercises.mobility-emom .current-emom:before{color:#79c5a1}
 </style>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -793,10 +794,17 @@ function drawTimerAppearance(){
  $('warmupPhaseText').textContent=!hasWarmup?'Not planned':warm?(timer.remaining===0?'Complete':interrupted?'Interrupted':timer.running?'In progress':'Ready / paused'):'Finished / skipped';
  $('circuitPhaseText').textContent=warm?'Next':timer.remaining===0?'Complete':interrupted?'Interrupted':timer.running?'In progress':'Ready / paused';
 }
+function mobilityEMOM(){return mode()==='emom' && !!activeWorkout && /mobility|recovery/i.test(activeWorkout.focus||'') && timer.segments[0]?.name!=='WARMUP';}
+function mobilityPhase(move,elapsed){
+ const unilateral=/\b(?:per|each)\s+(?:side|leg|arm|foot|hand)\b|\b(?:each|both) sides\b|\/side\b/i.test(move[1]) || /hip flexor stretch|hip cars|adductor rock|thoracic rotation|doorway chest stretch|child.s pose with reach|ankle rock/i.test(move[0]);
+ const second=elapsed%60;
+ return second>=50?{key:'transition',label:'TRANSITION',left:60-second}:unilateral&&second<25?{key:'first',label:'FIRST SIDE',left:25-second}:unilateral?{key:'second',label:'SWITCH SIDE',left:50-second}:{key:'move',label:'CONTROLLED MOVEMENT',left:50-second};
+}
 function drawTimer(){
   drawTimerAppearance();
   const emomPanel=$('emomMovement');emomPanel.classList.add('hide');
   const entries=$('activeWorkoutExercises').querySelectorAll('.exercise-entry');
+  const guided=mobilityEMOM();emomPanel.classList.toggle('mobility-emom',guided);$('activeWorkoutExercises').classList.toggle('mobility-emom',guided);if(guided&&!interrupted){$('timerDisplayDial').dataset.phase='mobility';$('timerDisplayLabel').textContent='MOBILITY EMOM';}
   entries.forEach(entry=>{entry.classList.remove('current-emom');entry.removeAttribute('aria-current');});
   $('startCircuit').classList.toggle('hide',timer.segments[0]?.name!=='WARMUP');
   $("interruptWorkout").classList.toggle("hide",!!interrupted||!activeWorkout||!timer.remaining||!timer.hasStarted);
@@ -820,7 +828,8 @@ const m=mode();$('timerDisplay').textContent=fmt(timer.remaining);let phase=time
  if(moves.length){
  const index=minute%moves.length,current=moves[index],next=moves[(minute+1)%moves.length];
  emomPanel.classList.remove('hide');
- const copy=`<div class="eyebrow accent">${interrupted?'INTERRUPTED · ':''}CURRENT MOVEMENT</div><h2>${escapeHTML(current[0])}</h2><div class="current-dose">${escapeHTML(current[1])}</div><p class="small muted">${timer.remaining>left?'UP NEXT: '+escapeHTML(next[0])+' — '+escapeHTML(next[1]):'FINAL MINUTE'}</p>`;
+ const mp=guided?mobilityPhase(current,elapsed):null;
+ const copy=`<div class="eyebrow accent">${interrupted?'INTERRUPTED · ':''}CURRENT MOVEMENT</div><h2>${escapeHTML(current[0])}</h2><div class="current-dose">${mp?mp.label+" · "+fmt(mp.left):escapeHTML(current[1])}</div>${mp?'<p class="small muted">Move gently; stop if painful. No rep target.</p>':''}<p class="small muted">${timer.remaining>left?'UP NEXT: '+escapeHTML(next[0])+' — '+escapeHTML(next[1]):'FINAL MINUTE'}</p>`;
  if(emomPanel.innerHTML!==copy)emomPanel.innerHTML=copy;
  if(entries[index]){entries[index].classList.add('current-emom');entries[index].setAttribute('aria-current','step');}
  }
@@ -885,6 +894,15 @@ if (mode() === 'emom' && timer.segments[0]?.name!=='WARMUP' && timer.remaining >
     playAlert('movement');
   }
 
+  if(mobilityEMOM() && activeWorkout.exercises.length){
+    const mp=mobilityPhase(activeWorkout.exercises[minute%activeWorkout.exercises.length],elapsed);
+    const phaseKey=minute+':'+mp.key;
+    if(timer.lastMobilityPhase!==undefined && timer.lastMobilityPhase!==phaseKey){
+      if(mp.key==='second' && soundEnabled){playTone(660,0.15);playTone(660,0.15,0.22);}
+      if(mp.key==='transition')playAlert('rest');
+    }
+    timer.lastMobilityPhase=phaseKey;
+  }
   timer.lastMinute = minute;
   const left=60-elapsed%60; if(left<=3 && timer.lastWarning!==timer.remaining){if(soundEnabled)playTone(440,0.10);timer.lastWarning=timer.remaining;}
 }
