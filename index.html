@@ -75,7 +75,7 @@ select,input{background:#141a20;border-color:#52616e;min-height:46px}.time{font-
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Station WOD">
-</head><body><main><header class="top"><div class="brand"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 3 72 19V48Q65 66 40 77 15 66 8 48V19Z" fill="none" stroke="#ff9d32" stroke-width="3"/><path d="M40 14C45 29 59 31 58 46 58 58 49 65 40 65 27 65 20 55 22 45 23 39 29 33 32 29 30 42 38 43 40 35 43 28 42 20 40 14Z" fill="#ff9d32"/><path d="M40 40C44 48 49 50 46 57Q40 66 34 57 29 50 40 40" fill="#101419"/></svg><span>STATION WOD<small>TRAIN FOR THE CALL.</small></span></div><div class="eyebrow muted">CREW FITNESS</div></header>
+</head><body><main><header class="top"><div class="brand"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 3 72 19V48Q65 66 40 77 15 66 8 48V19Z" fill="none" stroke="#ff9d32" stroke-width="3"/><path d="M40 14C45 29 59 31 58 46 58 58 49 65 40 65 27 65 20 55 22 45 23 39 29 33 32 29 30 42 38 43 40 35 43 28 42 20 40 14Z" fill="#ff9d32"/><path d="M40 40C44 48 49 50 46 57Q40 66 34 57 29 50 40 40" fill="#101419"/></svg><span>STATION WOD<small>TRAIN FOR THE CALL.</small></span></div><div class="eyebrow muted">CREW FITNESS</div></header><div style="text-align:right;font-size:10px;color:#aebbc7;margin:2px 0 8px">Build M2 · Guided mobility</div>
 <section id="today"><div class="hero" id="todayHero"><div class="eyebrow accent" id="dateLabel"></div><h1 id="workoutTitle">Loading workouts…</h1><div class="muted" id="workoutFocus"></div><div id="pills"></div><div class="status muted" id="syncStatus" role="status">Connecting to Google Sheets…</div><button class="btn wide" id="startWorkout">START WORKOUT</button></div><div class="panel" id="todayCircuit"><h2>Today's Workout</h2><div id="exercises"></div></div><button class="btn secondary wide" id="completeWorkout">✓ Mark workout complete</button><div id="recoveryDashboard" class="hide"><h2 class="dashboard-heading">Next scheduled workout</h2><div class="panel next-card" id="nextWorkoutCard"></div><h2 class="dashboard-heading">Stay ready</h2><div class="ready-grid"><button type="button" class="panel ready-link" id="recoveryMobility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><strong>Mobility</strong><span>Active recovery</span></button><button type="button" class="panel ready-link" id="recoveryTimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l3 2M9 2h6"/></svg><strong>Quick timer</strong><span>Train independently</span></button></div></div></section>
 <section id="week" class="hide"><h1>Training Schedule</h1><p class="muted">48/96 duty rotation · Select a date to preview training.</p><div class="panel month-panel"><div class="month-head"><button class="btn secondary" id="previousWeeks" type="button" aria-label="Previous month">‹</button><h2 id="calendarRange" aria-live="polite"></h2><button class="btn secondary" id="nextWeeks" type="button" aria-label="Next month">›</button></div><button class="btn secondary month-today" id="calendarToday" type="button">Today</button><div id="monthGrid" class="month-grid" role="group" aria-label="Calendar dates"></div><div class="month-legend"><span data-kind="strength">Strength</span><span data-kind="power">Power</span><span data-kind="endurance">Endurance</span><span data-kind="mobility">Mobility</span><span>✓ Completed</span></div></div><div id="weekItems"></div></section>
 <section id="timers" class="hide">
@@ -412,8 +412,9 @@ const todayKey=()=>dateISO(new Date());
 let selectedDate=todayKey();
 let monthView=new Date(new Date().getFullYear(),new Date().getMonth(),1,12);
 
+function isMobilityWorkout(w){return !!w && /mobility|recovery|flexibility|stretching/i.test(`${w.focus||""} ${w.title||""}`);}
 function formatTiming(w){
- const warm=/mobility|recovery/i.test(w.focus)?0:3;
+ const warm=isMobilityWorkout(w)?0:3;
  return `${warm?warm+'-min warmup · ':''}${Math.max(1,w.minutes-warm)}-min ${w.format.toUpperCase()}`;
 }
 
@@ -453,8 +454,8 @@ function showActiveWorkout(w){
 
 function applyWorkoutTimer(w){if(!w)return;if(interrupted){openTab("timers");return;}showActiveWorkout(w);
 $("timerSettings").open=false; $("timerSettings").classList.add("hide");
-const selected=w.format; $("timerMode").value=selected;
-const warm=/mobility|recovery/i.test(w.focus)?0:3;
+const selected=isMobilityWorkout(w)?'emom':w.format; $("timerMode").value=selected;
+const warm=isMobilityWorkout(w)?0:3;
 $("warmupMinutes").value=warm;
 $("duration").value=Math.max(1,w.minutes-warm);
 configureInputs();
@@ -481,7 +482,7 @@ $('startWorkout').disabled=!today;$('completeWorkout').disabled=!today;renderCal
 function renderNextWorkout(key){
  const w=scheduled.find(x=>x.date>key), card=$('nextWorkoutCard');
  if(!w){card.dataset.kind='off';card.innerHTML='<p class="muted">No upcoming workouts in the published schedule.</p>';return;}
- card.dataset.kind=/power/i.test(w.focus)?'power':/mobility|recovery/i.test(w.focus)?'mobility':/endurance/i.test(w.focus)?'endurance':'strength';
+ card.dataset.kind=/power/i.test(w.focus)?'power':isMobilityWorkout(w)?'mobility':/endurance/i.test(w.focus)?'endurance':'strength';
  const date=new Date(w.date+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
  card.innerHTML=`<div class="tag">${escapeHTML(date)}</div><h2 style="margin-top:10px">${escapeHTML(formatTitle(w.title))}</h2><div class="next-stats"><div><strong>${w.minutes} min</strong><small>Duration</small></div><div><strong>${w.exercises.length}</strong><small>Exercises</small></div><div><strong>${escapeHTML(w.rounds||'—')}</strong><small>Rounds</small></div></div><button class="btn wide" type="button" id="previewNextWorkout">PREVIEW WORKOUT</button>`;
  $('previewNextWorkout').addEventListener('click',()=>{
@@ -490,7 +491,7 @@ function renderNextWorkout(key){
 }
 $('recoveryMobility').addEventListener('click',()=>openTab('mobility'));
 $('recoveryTimer').addEventListener('click',()=>openTab('timers'));
-function calendarKind(w){return !w?'off':/power/i.test(w.focus)?'power':/mobility|recovery/i.test(w.focus)?'mobility':/endurance/i.test(w.focus)?'endurance':'strength';}
+function calendarKind(w){return !w?'off':/power/i.test(w.focus)?'power':isMobilityWorkout(w)?'mobility':/endurance/i.test(w.focus)?'endurance':'strength';}
 function selectCalendarDate(key){selectedDate=key;const d=new Date(key+'T12:00:00');monthView=new Date(d.getFullYear(),d.getMonth(),1,12);renderCalendar();}
 function renderCalendar(){
  const y=monthView.getFullYear(),m=monthView.getMonth(),first=new Date(y,m,1,12),count=new Date(y,m+1,0,12).getDate(),records=readHistory();
@@ -523,12 +524,12 @@ $('previousWeeks').addEventListener('click',()=>{moveMonth(-1)});
 $('nextWeeks').addEventListener('click',()=>{moveMonth(1)});
 async function loadSheet(){const status=$('syncStatus');status.textContent='Connecting to Google Sheets…';status.className='status muted';try{const res=await fetch(SHEET_CSV_URL,{cache:'no-store'});if(!res.ok)throw Error('Sheet request failed (HTTP '+res.status+')');const rows=csvRows(await res.text());if(rows.length<2)throw Error('The published sheet has no workout rows');const headers=rows.shift().map(h=>h.trim().replace(/^\uFEFF/,'').toLowerCase());const required=['date','title','focus','minutes','equipment','rounds','exercises'];if(required.some(h=>!headers.includes(h)))throw Error('Expected columns: '+required.join(', '));scheduled=rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]||'').trim()]))).filter(r=>r.title).map(r=>{
 const format=(r.format||r['timer type']||'countdown').toLowerCase().trim().replace(/[^a-z]/g,'');
-return {date:parseDate(r.date),title:r.title,focus:r.focus,minutes:Number(r.minutes),equipment:r.equipment,rounds:r.rounds,format:format==='emom'||format==='amrap'?format:/endurance/i.test(r.focus)?'amrap':'emom',workSeconds:Number(r['work seconds']||r.workseconds||0),restSeconds:r['rest seconds']!==undefined&&r['rest seconds']!==''?Number(r['rest seconds']):NaN,timerRounds:Number(r['timer rounds']||r.timerrounds||0),exercises:r.exercises.split('|').map(x=>x.trim()).filter(Boolean).map(x=>{const parts=x.split('::');return [parts[0].trim(),parts.slice(1).join('::').trim()]})}
+return {date:parseDate(r.date),title:r.title,focus:r.focus,minutes:Number(r.minutes),equipment:r.equipment,rounds:r.rounds,format:isMobilityWorkout(r)?'emom':format==='emom'||format==='amrap'?format:/endurance/i.test(r.focus)?'amrap':'emom',workSeconds:Number(r['work seconds']||r.workseconds||0),restSeconds:r['rest seconds']!==undefined&&r['rest seconds']!==''?Number(r['rest seconds']):NaN,timerRounds:Number(r['timer rounds']||r.timerrounds||0),exercises:r.exercises.split('|').map(x=>x.trim()).filter(Boolean).map(x=>{const parts=x.split('::');return [parts[0].trim(),parts.slice(1).join('::').trim()]})}
 }).map(w=>{
  if(w.format==='emom' && /power/i.test(w.focus) && !w.exercises.some(e=>e[0]==='Rest')){
   w.exercises=w.exercises.flatMap(e=>/rest at least 120/i.test(e[1])?[e,['Rest','60 sec'],['Rest','60 sec']]:[e]);
  }
- const warm=/mobility|recovery/i.test(w.focus)?0:3;
+ const warm=isMobilityWorkout(w)?0:3;
  if(w.format==='emom' && w.exercises.length && w.minutes-warm>=w.exercises.length){w.minutes=warm+Math.floor((w.minutes-warm)/w.exercises.length)*w.exercises.length;w.rounds=String((w.minutes-warm)/w.exercises.length);}
  if(w.format==='amrap')w.rounds='Quality rounds';
  w.restSeconds=NaN;return w;
@@ -794,7 +795,7 @@ function drawTimerAppearance(){
  $('warmupPhaseText').textContent=!hasWarmup?'Not planned':warm?(timer.remaining===0?'Complete':interrupted?'Interrupted':timer.running?'In progress':'Ready / paused'):'Finished / skipped';
  $('circuitPhaseText').textContent=warm?'Next':timer.remaining===0?'Complete':interrupted?'Interrupted':timer.running?'In progress':'Ready / paused';
 }
-function mobilityEMOM(){return mode()==='emom' && !!activeWorkout && /mobility|recovery/i.test(activeWorkout.focus||'') && timer.segments[0]?.name!=='WARMUP';}
+function mobilityEMOM(){return mode()==='emom' && isMobilityWorkout(activeWorkout) && timer.segments[0]?.name!=='WARMUP';}
 function mobilityPhase(move,elapsed){
  const unilateral=/\b(?:per|each)\s+(?:side|leg|arm|foot|hand)\b|\b(?:each|both) sides\b|\/side\b/i.test(move[1]) || /hip flexor stretch|hip cars|adductor rock|thoracic rotation|doorway chest stretch|child.s pose with reach|ankle rock/i.test(move[0]);
  const second=elapsed%60;
@@ -804,7 +805,7 @@ function drawTimer(){
   drawTimerAppearance();
   const emomPanel=$('emomMovement');emomPanel.classList.add('hide');
   const entries=$('activeWorkoutExercises').querySelectorAll('.exercise-entry');
-  const guided=mobilityEMOM();emomPanel.classList.toggle('mobility-emom',guided);$('activeWorkoutExercises').classList.toggle('mobility-emom',guided);if(guided&&!interrupted){$('timerDisplayDial').dataset.phase='mobility';$('timerDisplayLabel').textContent='MOBILITY EMOM';}
+  const guided=mobilityEMOM();$('timerDisplayRing').style.stroke='';emomPanel.classList.toggle('mobility-emom',guided);$('activeWorkoutExercises').classList.toggle('mobility-emom',guided);if(guided&&!interrupted){$('timerDisplayDial').dataset.phase='mobility';$('timerDisplayRing').style.stroke='#79c5a1';$('timerDisplayLabel').textContent='MOBILITY EMOM';}
   entries.forEach(entry=>{entry.classList.remove('current-emom');entry.removeAttribute('aria-current');});
   $('startCircuit').classList.toggle('hide',timer.segments[0]?.name!=='WARMUP');
   $("interruptWorkout").classList.toggle("hide",!!interrupted||!activeWorkout||!timer.remaining||!timer.hasStarted);
