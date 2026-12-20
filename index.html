@@ -74,24 +74,24 @@ select,input{background:#141a20;border-color:#52616e;min-height:46px}.time{font-
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Station WOD">
 </head><body><main><header class="top"><div class="brand"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 3 72 19V48Q65 66 40 77 15 66 8 48V19Z" fill="none" stroke="#ff9d32" stroke-width="3"/><path d="M40 14C45 29 59 31 58 46 58 58 49 65 40 65 27 65 20 55 22 45 23 39 29 33 32 29 30 42 38 43 40 35 43 28 42 20 40 14Z" fill="#ff9d32"/><path d="M40 40C44 48 49 50 46 57Q40 66 34 57 29 50 40 40" fill="#101419"/></svg><span>STATION WOD<small>TRAIN FOR THE CALL.</small></span></div><div class="eyebrow muted">CREW FITNESS</div></header>
-<section id="today"><div class="hero" id="todayHero"><div class="eyebrow accent" id="dateLabel"></div><h1 id="workoutTitle">Loading workouts…</h1><div class="muted" id="workoutFocus"></div><div id="pills"></div><div class="status muted" id="syncStatus" role="status">Connecting to Google Sheets…</div><button class="btn wide" id="startWorkout">START WORKOUT</button></div><div class="panel" id="todayCircuit"><h2>Today's Circuit</h2><div id="exercises"></div></div><button class="btn secondary wide" id="completeWorkout">✓ Mark workout complete</button><div id="recoveryDashboard" class="hide"><h2 class="dashboard-heading">Next scheduled workout</h2><div class="panel next-card" id="nextWorkoutCard"></div><h2 class="dashboard-heading">Stay ready</h2><div class="ready-grid"><button type="button" class="panel ready-link" id="recoveryMobility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><strong>Mobility</strong><span>Active recovery</span></button><button type="button" class="panel ready-link" id="recoveryTimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l3 2M9 2h6"/></svg><strong>Quick timer</strong><span>Train independently</span></button></div></div></section>
+<section id="today"><div class="hero" id="todayHero"><div class="eyebrow accent" id="dateLabel"></div><h1 id="workoutTitle">Loading workouts…</h1><div class="muted" id="workoutFocus"></div><div id="pills"></div><div class="status muted" id="syncStatus" role="status">Connecting to Google Sheets…</div><button class="btn wide" id="startWorkout">START WORKOUT</button></div><div class="panel" id="todayCircuit"><h2>Today's Workout</h2><div id="exercises"></div></div><button class="btn secondary wide" id="completeWorkout">✓ Mark workout complete</button><div id="recoveryDashboard" class="hide"><h2 class="dashboard-heading">Next scheduled workout</h2><div class="panel next-card" id="nextWorkoutCard"></div><h2 class="dashboard-heading">Stay ready</h2><div class="ready-grid"><button type="button" class="panel ready-link" id="recoveryMobility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><strong>Mobility</strong><span>Active recovery</span></button><button type="button" class="panel ready-link" id="recoveryTimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l3 2M9 2h6"/></svg><strong>Quick timer</strong><span>Train independently</span></button></div></div></section>
 <section id="week" class="hide"><h1>Training Schedule</h1><p class="muted">48/96 duty rotation · Select a date to preview training.</p><div class="panel month-panel"><div class="month-head"><button class="btn secondary" id="previousWeeks" type="button" aria-label="Previous month">‹</button><h2 id="calendarRange" aria-live="polite"></h2><button class="btn secondary" id="nextWeeks" type="button" aria-label="Next month">›</button></div><button class="btn secondary month-today" id="calendarToday" type="button">Today</button><div id="monthGrid" class="month-grid" role="group" aria-label="Calendar dates"></div><div class="month-legend"><span data-kind="strength">Strength</span><span data-kind="power">Power</span><span data-kind="endurance">Endurance</span><span data-kind="mobility">Mobility</span><span>✓ Completed</span></div></div><div id="weekItems"></div></section>
 <section id="timers" class="hide">
-<h1>Workout Timers</h1>
+<h1>Workout Timers</h1><button class="btn secondary wide" id="quickTimer" type="button">Independent timer</button>
 <div id="activeWorkoutHeader" class="panel hide">
   <div class="eyebrow accent">CURRENT WORKOUT</div>
   <h2 id="activeWorkoutTitle"></h2>
   <div id="activeWorkoutDetails" class="muted small"></div>
 </div>
 <div class="panel"><details class="timer-settings" id="timerSettings" open><summary>Timer settings</summary><label for="timerMode">Timer type</label><select id="timerMode">
-<option value="countdown">Countdown</option><option value="circuit">Circuit</option>
-<option value="emom">EMOM — Every Minute on the Minute</option><option value="amrap">AMRAP — As Many Rounds As Possible</option><option value="tabata">Tabata — Work / Rest</option><option value="intervals">Custom Intervals</option></select><div class="row"><div><label for="duration">Duration (minutes)</label><input id="duration" type="number" min="1" max="180" value="15"></div><div id="roundsWrap" class="hide"><label for="timerRounds">Rounds</label><input id="timerRounds" type="number" min="1" max="100" value="8"></div></div><div id="workRest" class="hide row"><div><label for="workSec">Work (seconds)</label><input id="workSec" type="number" min="1" max="600" value="20"></div><div><label for="restSec">Rest (seconds)</label><input id="restSec" type="number" min="0" max="600" value="10"></div></div>
+
+<option value="emom">EMOM — Every Minute on the Minute</option><option value="amrap">AMRAP — As Many Rounds As Possible</option><option value="countdown" hidden>Legacy countdown</option><option value="tabata" hidden>Legacy Tabata</option><option value="intervals" hidden>Legacy intervals</option><option value="circuit" hidden>Legacy interrupted workout</option></select><div class="row"><div><label for="duration">Duration (minutes)</label><input id="duration" type="number" min="1" max="180" value="15"></div><div id="roundsWrap" class="hide"><label for="timerRounds">Rounds</label><input id="timerRounds" type="number" min="1" max="100" value="8"></div></div><div id="workRest" class="hide row"><div><label for="workSec">Work (seconds)</label><input id="workSec" type="number" min="1" max="600" value="20"></div><div><label for="restSec">Rest (seconds)</label><input id="restSec" type="number" min="0" max="600" value="10"></div></div>
 <div id="warmupWrap" class="hide">
   <label for="warmupMinutes">Warmup (minutes)</label>
   <input id="warmupMinutes" type="number" min="0" max="10" value="3">
 </div>
-</details><div class="phase-strip hide" id="phaseStrip"><div id="warmupPhase">01 · WARMUP<strong id="warmupPhaseText">Ready</strong></div><div id="circuitPhase">02 · CIRCUIT<strong id="circuitPhaseText">Next</strong></div></div><div class="timer-dial" id="timerDisplayDial"><svg viewBox="0 0 240 240" aria-hidden="true"><circle class="track" cx="120" cy="120" r="112" fill="none" stroke-width="7"/><circle class="progress" id="timerDisplayRing" cx="120" cy="120" r="112" fill="none" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/></svg><span class="dial-label" id="timerDisplayLabel">COUNTDOWN</span><div class="time" id="timerDisplay" aria-live="off">15:00</div><span class="dial-caption">TIME REMAINING</span></div>
-<div class="timer-state" id="timerState">Ready</div><div class="row"><button class="btn" id="timerToggle">Start</button><button class="btn secondary" id="timerReset">Reset</button></div>
+</details><div class="phase-strip hide" id="phaseStrip"><div id="warmupPhase">01 · WARMUP<strong id="warmupPhaseText">Ready</strong></div><div id="circuitPhase">02 · WORKOUT<strong id="circuitPhaseText">Next</strong></div></div><div class="timer-dial" id="timerDisplayDial"><svg viewBox="0 0 240 240" aria-hidden="true"><circle class="track" cx="120" cy="120" r="112" fill="none" stroke-width="7"/><circle class="progress" id="timerDisplayRing" cx="120" cy="120" r="112" fill="none" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/></svg><span class="dial-label" id="timerDisplayLabel">EMOM</span><div class="time" id="timerDisplay" aria-live="off">15:00</div><span class="dial-caption">TIME REMAINING</span></div>
+<div class="timer-state" id="timerState">Ready</div><div id="emomMovement" class="panel hide" aria-live="polite"></div><div class="row"><button class="btn" id="timerToggle">Start</button><button class="btn secondary" id="timerReset">Reset</button></div>
 <button class="btn emergency wide hide" id="interruptWorkout" type="button">INTERRUPT — RESPONDING TO CALL</button>
 <div id="interruptionPanel" class="interruption-panel hide" role="status">
 <strong>Workout interrupted</strong><p class="small muted" id="interruptionStatus"></p>
@@ -102,7 +102,7 @@ select,input{background:#141a20;border-color:#52616e;min-height:46px}.time{font-
 <button class="btn secondary wide" id="partialInterrupted">Save Partial Workout</button>
 <button class="btn secondary wide" id="discardInterrupted">Discard Interrupted Workout</button>
 </div>
-<button class="btn secondary wide hide" id="startCircuit" type="button">Skip Warmup / Start Circuit</button>
+<button class="btn secondary wide hide" id="startCircuit" type="button">Skip Warmup / Start Workout</button>
 <div id="warmupPlanPanel" class="panel hide">
   <div class="eyebrow accent">CURRENT MOVEMENT</div><div class="warmup-current">
   <h2 id="warmupMovement">Ready</h2>
@@ -411,19 +411,12 @@ let selectedDate=todayKey();
 let monthView=new Date(new Date().getFullYear(),new Date().getMonth(),1,12);
 
 function formatTiming(w){
-  if(w.format !== 'circuit') return '';
-
-  const isMobility = /mobility|recovery/i.test(w.focus || '');
-
-  if(isMobility){
-    return `${w.minutes}-min mobility circuit`;
-  }
-
-  return `3-min warmup · ${Math.max(1,w.minutes-3)}-min circuit cap`;
+ const warm=/mobility|recovery/i.test(w.focus)?0:3;
+ return `${warm?warm+'-min warmup · ':''}${Math.max(1,w.minutes-warm)}-min ${w.format.toUpperCase()}`;
 }
 
 function formatTitle(title){
-  return String(title||'').replace(/\s*\(\d+-min warm-up;\s*\d+-min circuit cap\)\s*$/i,'').trim();
+  return String(title||'').replace(/\s*\(\d+-min warm-up;\s*\d+-min (?:circuit cap|EMOM|AMRAP)\)\s*$/i,'').trim();
 }
 
 function formatRounds(value){
@@ -457,17 +450,13 @@ function showActiveWorkout(w){
 
 
 function applyWorkoutTimer(w){if(!w)return;if(interrupted){openTab("timers");return;}showActiveWorkout(w);
-$("timerSettings").open=false;
-const selected=validModes.has(w.format)?w.format:"countdown";$("timerMode").value=selected;configureInputs();
-const isMobility = /mobility|recovery/i.test(w.focus || '');
-
-$("warmupMinutes").value =
-  selected === "circuit" && !isMobility ? 3 : 0;
-$("duration").value =
-  selected === "circuit"
-    ? Math.max(1, w.minutes - Number($("warmupMinutes").value))
-    : w.minutes;
-if(selected==="tabata"||selected==="intervals"){if(w.timerRounds>0)$("timerRounds").value=w.timerRounds;if(w.workSeconds>0)$("workSec").value=w.workSeconds;if(w.restSeconds>=0&&Number.isFinite(w.restSeconds))$("restSec").value=w.restSeconds}resetTimer()}
+$("timerSettings").open=false; $("timerSettings").classList.add("hide");
+const selected=w.format; $("timerMode").value=selected;
+const warm=/mobility|recovery/i.test(w.focus)?0:3;
+$("warmupMinutes").value=warm;
+$("duration").value=Math.max(1,w.minutes-warm);
+configureInputs();
+}
 function render(){
 const now=new Date(),key=todayKey();today=scheduled.find(w=>w.date===key)||null;
 $('dateLabel').textContent=now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
@@ -481,7 +470,7 @@ $('recoveryDashboard').classList.toggle('hide',!recovery);
 if(recovery)renderNextWorkout(key);
 $('pills').innerHTML=today?[`${today.minutes} MIN`,today.format.toUpperCase(),
 
-formatRounds(today.rounds),today.equipment,...(today.format==='circuit'?[formatTiming(today)]:[])
+formatRounds(today.rounds),today.equipment,formatTiming(today)
 ,...(today.restSeconds>0?[`${today.restSeconds} sec rest`]:[])
 ].map(v=>`<span class="pill">${escapeHTML(v)}</span>`).join(''):recovery?'<div class="recovery-label">No programmed workout today</div>':'';
 $('exercises').innerHTML=today&&today.exercises.length?today.exercises.map(renderExercise).join(''):'<p class="muted">No exercises scheduled for today.</p>';
@@ -532,7 +521,15 @@ $('previousWeeks').addEventListener('click',()=>{moveMonth(-1)});
 $('nextWeeks').addEventListener('click',()=>{moveMonth(1)});
 async function loadSheet(){const status=$('syncStatus');status.textContent='Connecting to Google Sheets…';status.className='status muted';try{const res=await fetch(SHEET_CSV_URL,{cache:'no-store'});if(!res.ok)throw Error('Sheet request failed (HTTP '+res.status+')');const rows=csvRows(await res.text());if(rows.length<2)throw Error('The published sheet has no workout rows');const headers=rows.shift().map(h=>h.trim().replace(/^\uFEFF/,'').toLowerCase());const required=['date','title','focus','minutes','equipment','rounds','exercises'];if(required.some(h=>!headers.includes(h)))throw Error('Expected columns: '+required.join(', '));scheduled=rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]||'').trim()]))).filter(r=>r.title).map(r=>{
 const format=(r.format||r['timer type']||'countdown').toLowerCase().trim().replace(/[^a-z]/g,'');
-return {date:parseDate(r.date),title:r.title,focus:r.focus,minutes:Number(r.minutes),equipment:r.equipment,rounds:r.rounds,format:validModes.has(format)?format:'countdown',workSeconds:Number(r['work seconds']||r.workseconds||0),restSeconds:r['rest seconds']!==undefined&&r['rest seconds']!==''?Number(r['rest seconds']):NaN,timerRounds:Number(r['timer rounds']||r.timerrounds||0),exercises:r.exercises.split('|').map(x=>x.trim()).filter(Boolean).map(x=>{const parts=x.split('::');return [parts[0].trim(),parts.slice(1).join('::').trim()]})}
+return {date:parseDate(r.date),title:r.title,focus:r.focus,minutes:Number(r.minutes),equipment:r.equipment,rounds:r.rounds,format:format==='emom'||format==='amrap'?format:/endurance/i.test(r.focus)?'amrap':'emom',workSeconds:Number(r['work seconds']||r.workseconds||0),restSeconds:r['rest seconds']!==undefined&&r['rest seconds']!==''?Number(r['rest seconds']):NaN,timerRounds:Number(r['timer rounds']||r.timerrounds||0),exercises:r.exercises.split('|').map(x=>x.trim()).filter(Boolean).map(x=>{const parts=x.split('::');return [parts[0].trim(),parts.slice(1).join('::').trim()]})}
+}).map(w=>{
+ if(w.format==='emom' && /power/i.test(w.focus) && !w.exercises.some(e=>e[0]==='Rest')){
+  w.exercises=w.exercises.flatMap(e=>/rest at least 120/i.test(e[1])?[e,['Rest','60 sec'],['Rest','60 sec']]:[e]);
+ }
+ const warm=/mobility|recovery/i.test(w.focus)?0:3;
+ if(w.format==='emom' && w.exercises.length && w.minutes-warm>=w.exercises.length){w.minutes=warm+Math.floor((w.minutes-warm)/w.exercises.length)*w.exercises.length;w.rounds=String((w.minutes-warm)/w.exercises.length);}
+ if(w.format==='amrap')w.rounds='Quality rounds';
+ w.restSeconds=NaN;return w;
 }).filter(w=>w.date&&w.minutes>0&&w.minutes<=180).sort((a,b)=>a.date.localeCompare(b.date));if(!scheduled.length)throw Error('No valid dated workouts; check Date and Minutes');status.textContent=`Google Sheets connected · ${scheduled.length} workouts loaded`;status.className='status good';render()}catch(err){$('workoutTitle').textContent='Schedule unavailable';$('workoutFocus').textContent='Refresh to retry the connection.';status.textContent='Google Sheets not loaded: '+err.message;status.className='status bad';console.warn('Station WOD:',err)}}
 function readHistory(){try{const value=JSON.parse(localStorage.getItem('stationWodHistory')||'[]');return Array.isArray(value)?value:[]}catch{return []}}
 function historyKind(title){return /power/i.test(title)?'power':/mobility|recovery/i.test(title)?'mobility':/endurance/i.test(title)?'endurance':/strength/i.test(title)?'strength':'unknown';}
@@ -652,10 +649,10 @@ function mode(){return $('timerMode').value}
 
 function configureInputs(){
   
-$('warmupWrap').classList.toggle('hide',mode()!=='circuit');
-$('startCircuit').classList.toggle('hide',mode()!=='circuit');
+$('warmupWrap').classList.toggle('hide',!activeWorkout&&mode()!=='circuit');
+$('startCircuit').classList.toggle('hide',!activeWorkout&&mode()!=='circuit');
 
-  $('duration').previousElementSibling.textContent=mode()==='circuit'?'Circuit duration (minutes)':'Duration (minutes)';
+  $('duration').previousElementSibling.textContent=activeWorkout?'Workout duration (minutes)':'Duration (minutes)';
 const m=mode(),intervalMode=m==='tabata'||m==='intervals';$('workRest').classList.toggle('hide',!intervalMode);$('roundsWrap').classList.toggle('hide',!intervalMode);if(m==='tabata'){$('workSec').value=20;$('restSec').value=10;$('timerRounds').value=8}if(m==='intervals'){$('workSec').value=40;$('restSec').value=20;$('timerRounds').value=10}$('duration').parentElement.classList.toggle('hide',intervalMode);$('timerHint').textContent=m==='emom'?'A new round starts every minute. The display shows time remaining in the workout and the current minute.':m==='amrap'?'Complete as many quality rounds as possible before time runs out.':intervalMode?'Work and rest phases alternate automatically. Keep this page open.':'Keep this page open and your screen awake during workouts.';resetTimer()}
 function buildWarmupPlan(seconds) {
   if (seconds <= 0) return [];
@@ -706,14 +703,14 @@ function buildWarmupPlan(seconds) {
   }));
 }
 function buildSegments(){
-  if(mode()==='circuit'){
+  if(activeWorkout||mode()==='circuit'){
     const warmup=Math.min(10,Math.max(0,Number($('warmupMinutes').value)||0))*60;
     const circuit=num('duration',1,180)*60;
     const segments=[];
     if(warmup>0)segments.push({name:'WARMUP',seconds:warmup});
    
 if(segments.length>0)return segments;
-return [{name:'CIRCUIT',seconds:circuit}];
+return [{name:mode().toUpperCase(),seconds:circuit}];
 
   }
 const m=mode();if(m==='tabata'||m==='intervals'){const rounds=num('timerRounds',1,100),work=num('workSec',1,600),rest=Math.min(600,Math.max(0,Number($('restSec').value)||0)),out=[];for(let i=0;i<rounds;i++){out.push({name:`WORK · Round ${i+1}/${rounds}`,seconds:work});if(rest&&i<rounds-1)out.push({name:`REST · Round ${i+1}/${rounds}`,seconds:rest})}return out}return [{name:m.toUpperCase(),seconds:num('duration',1,180)*60}]}
@@ -723,7 +720,6 @@ function drawWarmupPlan() {
   const phase = timer.segments[0]?.name;
 
   const visible =
-    mode() === 'circuit' &&
     phase === 'WARMUP' &&
     timer.remaining > 0 &&
     plan.length > 0;
@@ -783,7 +779,7 @@ function drawWarmupPlan() {
 }
 function drawTimerAppearance(){
  const total=timer.segments.reduce((n,x)=>n+x.seconds,0), phase=timer.segments[0]?.name||mode().toUpperCase();
- const isCircuit=mode()==='circuit', warm=isCircuit&&phase==='WARMUP', hasWarmup=isCircuit&&Number($('warmupMinutes').value)>0;
+ const isCircuit=!!activeWorkout||mode()==='circuit', warm=isCircuit&&phase==='WARMUP', hasWarmup=isCircuit&&Number($('warmupMinutes').value)>0;
  $('timerDisplayRing').setAttribute('stroke-dasharray',`${total?Math.max(0,Math.min(100,100*timer.remaining/total)):0} 100`);
  const label=interrupted?'INTERRUPTED':isCircuit?phase:(mode()==='tabata'||mode()==='intervals')?(timer.segments[timer.segmentIndex]?.name||mode().toUpperCase()).split(' · ')[0]:mode().toUpperCase();
  $('timerDisplayLabel').textContent=label;
@@ -798,30 +794,38 @@ function drawTimerAppearance(){
 }
 function drawTimer(){
   drawTimerAppearance();
+  const emomPanel=$('emomMovement');emomPanel.classList.add('hide');
+  $('startCircuit').classList.toggle('hide',timer.segments[0]?.name!=='WARMUP');
   $("interruptWorkout").classList.toggle("hide",!!interrupted||!activeWorkout||!timer.remaining||!timer.hasStarted);
     drawWarmupPlan();
-  if(mode()==='circuit'){
+  if(timer.segments[0]?.name==='WARMUP'||mode()==='circuit'){
     const phase=timer.segments[0]?.name||'CIRCUIT';
     $('timerDisplay').textContent=fmt(timer.remaining);
     $('timerState').textContent=timer.remaining===0
-      ? phase==='WARMUP'?'Warmup complete — Start circuit when ready':'Circuit complete'
+      ? phase==='WARMUP'?'Warmup complete — Start workout when ready':'Circuit complete'
       : phase+' · '+(timer.running?'Running':'Ready / Paused');
     $('startCircuit').classList.toggle('hide',phase!=='WARMUP');
     $('startCircuit').textContent=timer.remaining===0
-      ?'Start Circuit':'Skip Warmup / Start Circuit';
+      ?'Start Workout':'Skip Warmup / Start Workout';
     return;
   }
-const m=mode();$('timerDisplay').textContent=fmt(timer.remaining);let phase=timer.segments[timer.segmentIndex];if(!timer.remaining){$('timerState').textContent='Finished';return}if(m==='emom'){const total=num('duration',1,180)*60,elapsed=total-timer.remaining;$('timerState').textContent=`Minute ${Math.floor(elapsed/60)+1} · ${fmt(60-elapsed%60)} until next round`}else if(m==='tabata'||m==='intervals'){$('timerState').textContent=phase?`${phase.name} · ${fmt(timer.segmentRemaining)}`:'Ready'}else $('timerState').textContent=timer.running?'Running':'Ready'}
+const m=mode();$('timerDisplay').textContent=fmt(timer.remaining);let phase=timer.segments[timer.segmentIndex];if(!timer.remaining){$('timerState').textContent='Finished';return}if(m==='emom'){const total=timer.segments[0].seconds,elapsed=total-timer.remaining,minute=Math.floor(elapsed/60),left=60-elapsed%60;
+ $('timerDisplay').textContent=fmt(left);
+ $('timerDisplayRing').setAttribute('stroke-dasharray',`${left/60*100} 100`);
+ $('timerState').textContent=`Minute ${minute+1} of ${Math.ceil(total/60)} · ${fmt(timer.remaining)} total remaining`;
+ const moves=activeWorkout?.exercises||[];
+ if(moves.length){const current=moves[minute%moves.length],next=moves[(minute+1)%moves.length];emomPanel.classList.remove('hide');const copy=`CURRENT: ${current[0]} — ${current[1]}${timer.remaining>left?' | NEXT: '+next[0]:''}`;if(emomPanel.textContent!==copy)emomPanel.textContent=copy;}
+ }else if(m==='tabata'||m==='intervals'){$('timerState').textContent=phase?`${phase.name} · ${fmt(timer.segmentRemaining)}`:'Ready'}else $('timerState').textContent=timer.running?'Running':'Ready'}
 
 $('startCircuit').addEventListener('click',()=>{
-  if(mode()!=='circuit'||interrupted)return;
+  if(!activeWorkout&&mode()!=='circuit'||interrupted)return;
   stopTick();
   const seconds=num('duration',1,180)*60;
   timer={
     running:false,
     remaining:seconds,
     deadline:0,
-    segments:[{name:'CIRCUIT',seconds:seconds}],
+    segments:[{name:mode().toUpperCase(),seconds:seconds}],
     segmentIndex:0,
     segmentRemaining:seconds,
     segmentDeadline:0,
@@ -844,8 +848,8 @@ function resetTimer(){if(interrupted)return;stopTick();const segments=buildSegme
   segments[0]?.name === 'WARMUP'
     ? buildWarmupPlan(segments[0].seconds)
     : [];                     
-$('timerToggle').textContent=mode()==='circuit'
-  ?(segments[0]?.name==='WARMUP'?'Start Warmup':'Start Circuit')
+$('timerToggle').textContent=activeWorkout||mode()==='circuit'
+  ?(segments[0]?.name==='WARMUP'?'Start Warmup':'Start Workout')
   :'Start';
 drawTimer()
 }
@@ -859,7 +863,7 @@ function tick(){if(!timer.running)return;const now=Date.now();timer.remaining=Ma
 
 timer.segmentIndex = index;if(!left)timer.segmentRemaining=0}
 
-if (mode() === 'emom' && timer.remaining > 0) {
+if (mode() === 'emom' && timer.segments[0]?.name!=='WARMUP' && timer.remaining > 0) {
   const elapsed =
     timer.segments[0].seconds - timer.remaining;
 
@@ -873,21 +877,21 @@ if (mode() === 'emom' && timer.remaining > 0) {
   }
 
   timer.lastMinute = minute;
+  const left=60-elapsed%60; if(left<=3 && timer.lastWarning!==timer.remaining){if(soundEnabled)playTone(440,0.10);timer.lastWarning=timer.remaining;}
 }
 
 drawTimer();if(!timer.remaining){timer.running=false;stopTick();
 
-$('timerToggle').textContent=mode()==='circuit'
-  ?(timer.segments[0]?.name==='WARMUP'?'Restart Warmup':'Restart Circuit')
+$('timerToggle').textContent=activeWorkout||mode()==='circuit'
+  ?(timer.segments[0]?.name==='WARMUP'?'Restart Warmup':'Restart Workout')
   :'Restart';
 
-if(mode()==='circuit'){
+if(timer.segments[0]?.name==='WARMUP'||mode()==='circuit'){
   drawTimer();
 }else{
   $('timerState').textContent='Finished';
 }
   if (
-  mode() === 'circuit' &&
   timer.segments[0]?.name === 'WARMUP'
 ) {
   playAlert('warmupComplete');
@@ -899,7 +903,7 @@ function toggleTimer(){
   if(interrupted)return;
   unlockAudio();if(timer.running){tick();if(!timer.running)return;timer.running=false;stopTick();$('timerToggle').textContent='Resume';drawTimer();return}
 if(!timer.remaining){
-  if(mode()==='circuit'&&timer.segments[0]?.name==='CIRCUIT'){
+  if(timer.segments[0]?.name==='WARMUP'){
     $('startCircuit').click();
     return;
   }
@@ -913,6 +917,7 @@ if (!timer.hasStarted) {
 timer.running=true;
 requestWakeLock();
 timer.deadline=Date.now()+timer.remaining*1000;$('timerToggle').textContent='Pause';timer.handle=setInterval(tick,200);tick()}
+$('quickTimer').addEventListener('click',()=>{if(interrupted)return;if(timer.hasStarted&&timer.remaining&&!confirm('Leave current workout timer?'))return;showActiveWorkout(null);$('timerSettings').classList.remove('hide');$('timerSettings').open=true;$('timerMode').value='emom';$('warmupMinutes').value=0;configureInputs();});
 $('timerMode').addEventListener('change',configureInputs);
 ['duration','timerRounds','workSec','restSec','warmupMinutes']
 .forEach(id=>$(id).addEventListener('change',resetTimer));$('timerToggle').addEventListener('click',toggleTimer);$('timerReset').addEventListener('click',resetTimer);$('startWorkout').addEventListener('click',()=>{if(!today)return;openTab('timers');applyWorkoutTimer(today)});
