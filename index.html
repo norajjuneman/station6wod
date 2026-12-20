@@ -75,7 +75,7 @@ select,input{background:#141a20;border-color:#52616e;min-height:46px}.time{font-
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Station WOD">
-</head><body><main><header class="top"><div class="brand"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 3 72 19V48Q65 66 40 77 15 66 8 48V19Z" fill="none" stroke="#ff9d32" stroke-width="3"/><path d="M40 14C45 29 59 31 58 46 58 58 49 65 40 65 27 65 20 55 22 45 23 39 29 33 32 29 30 42 38 43 40 35 43 28 42 20 40 14Z" fill="#ff9d32"/><path d="M40 40C44 48 49 50 46 57Q40 66 34 57 29 50 40 40" fill="#101419"/></svg><span>STATION WOD<small>TRAIN FOR THE CALL.</small></span></div><div class="eyebrow muted">CREW FITNESS</div></header><div style="text-align:right;font-size:10px;color:#aebbc7;margin:2px 0 8px">Build M2 · Guided mobility</div>
+</head><body><main><header class="top"><div class="brand"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 3 72 19V48Q65 66 40 77 15 66 8 48V19Z" fill="none" stroke="#ff9d32" stroke-width="3"/><path d="M40 14C45 29 59 31 58 46 58 58 49 65 40 65 27 65 20 55 22 45 23 39 29 33 32 29 30 42 38 43 40 35 43 28 42 20 40 14Z" fill="#ff9d32"/><path d="M40 40C44 48 49 50 46 57Q40 66 34 57 29 50 40 40" fill="#101419"/></svg><span>STATION WOD<small>TRAIN FOR THE CALL.</small></span></div><div class="eyebrow muted">CREW FITNESS</div></header><div style="text-align:right;font-size:10px;color:#aebbc7;margin:2px 0 8px">Build A1 · AMRAP tracking</div>
 <section id="today"><div class="hero" id="todayHero"><div class="eyebrow accent" id="dateLabel"></div><h1 id="workoutTitle">Loading workouts…</h1><div class="muted" id="workoutFocus"></div><div id="pills"></div><div class="status muted" id="syncStatus" role="status">Connecting to Google Sheets…</div><button class="btn wide" id="startWorkout">START WORKOUT</button></div><div class="panel" id="todayCircuit"><h2>Today's Workout</h2><div id="exercises"></div></div><button class="btn secondary wide" id="completeWorkout">✓ Mark workout complete</button><div id="recoveryDashboard" class="hide"><h2 class="dashboard-heading">Next scheduled workout</h2><div class="panel next-card" id="nextWorkoutCard"></div><h2 class="dashboard-heading">Stay ready</h2><div class="ready-grid"><button type="button" class="panel ready-link" id="recoveryMobility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><strong>Mobility</strong><span>Active recovery</span></button><button type="button" class="panel ready-link" id="recoveryTimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l3 2M9 2h6"/></svg><strong>Quick timer</strong><span>Train independently</span></button></div></div></section>
 <section id="week" class="hide"><h1>Training Schedule</h1><p class="muted">48/96 duty rotation · Select a date to preview training.</p><div class="panel month-panel"><div class="month-head"><button class="btn secondary" id="previousWeeks" type="button" aria-label="Previous month">‹</button><h2 id="calendarRange" aria-live="polite"></h2><button class="btn secondary" id="nextWeeks" type="button" aria-label="Next month">›</button></div><button class="btn secondary month-today" id="calendarToday" type="button">Today</button><div id="monthGrid" class="month-grid" role="group" aria-label="Calendar dates"></div><div class="month-legend"><span data-kind="strength">Strength</span><span data-kind="power">Power</span><span data-kind="endurance">Endurance</span><span data-kind="mobility">Mobility</span><span>✓ Completed</span></div></div><div id="weekItems"></div></section>
 <section id="timers" class="hide">
@@ -93,7 +93,7 @@ select,input{background:#141a20;border-color:#52616e;min-height:46px}.time{font-
   <input id="warmupMinutes" type="number" min="0" max="10" value="3">
 </div>
 </details><div class="phase-strip hide" id="phaseStrip"><div id="warmupPhase">01 · WARMUP<strong id="warmupPhaseText">Ready</strong></div><div id="circuitPhase">02 · WORKOUT<strong id="circuitPhaseText">Next</strong></div></div><div class="timer-dial" id="timerDisplayDial"><svg viewBox="0 0 240 240" aria-hidden="true"><circle class="track" cx="120" cy="120" r="112" fill="none" stroke-width="7"/><circle class="progress" id="timerDisplayRing" cx="120" cy="120" r="112" fill="none" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/></svg><span class="dial-label" id="timerDisplayLabel">EMOM</span><div class="time" id="timerDisplay" aria-live="off">15:00</div><span class="dial-caption">TIME REMAINING</span></div>
-<div class="timer-state" id="timerState">Ready</div><div id="emomMovement" class="panel hide" aria-live="polite"></div><div class="row"><button class="btn" id="timerToggle">Start</button><button class="btn secondary" id="timerReset">Reset</button></div>
+<div class="timer-state" id="timerState">Ready</div><div id="emomMovement" class="panel hide" aria-live="polite"></div><div id="amrapTracking" class="hide"><button class="btn secondary wide" id="amrapEnable" type="button" aria-pressed="false">Enable movement tracking</button><div id="amrapControls" class="hide"><button class="btn wide" id="amrapNext" type="button">Next Movement →</button><button class="btn secondary wide" id="amrapUndo" type="button">Undo last movement</button></div></div><div class="row"><button class="btn" id="timerToggle">Start</button><button class="btn secondary" id="timerReset">Reset</button></div>
 <button class="btn emergency wide hide" id="interruptWorkout" type="button">INTERRUPT — RESPONDING TO CALL</button>
 <div id="interruptionPanel" class="interruption-panel hide" role="status">
 <strong>Workout interrupted</strong><p class="small muted" id="interruptionStatus"></p>
@@ -801,12 +801,33 @@ function mobilityPhase(move,elapsed){
  const second=elapsed%60;
  return second>=50?{key:'transition',label:'TRANSITION',left:60-second}:unilateral&&second<25?{key:'first',label:'FIRST SIDE',left:25-second}:unilateral?{key:'second',label:'SWITCH SIDE',left:50-second}:{key:'move',label:'CONTROLLED MOVEMENT',left:50-second};
 }
+function drawAMRAP(panel,entries){
+ const moves=activeWorkout?.exercises||[], n=moves.length;
+ const eligible=mode()==='amrap'&&n>0&&timer.segments[0]?.name!=='WARMUP';
+ $('amrapTracking').classList.toggle('hide',!eligible);
+ if(!eligible)return;
+ const enabled=!!timer.amrapEnabled, count=timer.amrapCount||0, index=count%n, rounds=Math.floor(count/n);
+ $('amrapEnable').textContent=enabled?'Disable movement tracking':'Enable movement tracking';
+ $('amrapEnable').setAttribute('aria-pressed',String(enabled));
+ $('amrapEnable').disabled=!!interrupted||!timer.remaining;
+ $('amrapControls').classList.toggle('hide',!enabled||!timer.remaining);
+ $('amrapNext').disabled=!!interrupted||!timer.running||!timer.remaining;
+ $('amrapUndo').disabled=!!interrupted||!timer.running||!timer.remaining||!count;
+ if(!enabled&&!count)return;
+ panel.classList.remove('hide');
+ const summary=`<p class="small muted">Completed rounds: ${rounds} · Completed movements: ${count} · Extra movements: ${index}</p>`;
+ const current=moves[index],next=moves[(index+1)%n];
+ const copy=!timer.remaining?`<div class="eyebrow accent">AMRAP RESULTS</div><h2>${rounds} rounds + ${index} movements</h2>${summary}`:!enabled?summary:`<div class="eyebrow accent">CURRENT MOVEMENT · ROUND ${rounds+1} · ${index+1}/${n}</div><h2>${escapeHTML(current[0])}</h2><div class="current-dose">${escapeHTML(current[1])}</div><p class="small muted">UP NEXT: ${escapeHTML(next[0])} — ${escapeHTML(next[1])}</p>${summary}`;
+ if(panel.innerHTML!==copy)panel.innerHTML=copy;
+ if(enabled&&timer.remaining&&entries[index]){entries[index].classList.add('current-emom');entries[index].setAttribute('aria-current','step');}
+}
 function drawTimer(){
   drawTimerAppearance();
   const emomPanel=$('emomMovement');emomPanel.classList.add('hide');
   const entries=$('activeWorkoutExercises').querySelectorAll('.exercise-entry');
   const guided=mobilityEMOM();$('timerDisplayRing').style.stroke='';emomPanel.classList.toggle('mobility-emom',guided);$('activeWorkoutExercises').classList.toggle('mobility-emom',guided);if(guided&&!interrupted){$('timerDisplayDial').dataset.phase='mobility';$('timerDisplayRing').style.stroke='#79c5a1';$('timerDisplayLabel').textContent='MOBILITY EMOM';}
   entries.forEach(entry=>{entry.classList.remove('current-emom');entry.removeAttribute('aria-current');});
+  drawAMRAP(emomPanel,entries);
   $('startCircuit').classList.toggle('hide',timer.segments[0]?.name!=='WARMUP');
   $("interruptWorkout").classList.toggle("hide",!!interrupted||!activeWorkout||!timer.remaining||!timer.hasStarted);
     drawWarmupPlan();
@@ -836,6 +857,10 @@ const m=mode();$('timerDisplay').textContent=fmt(timer.remaining);let phase=time
  }
  }else if(m==='tabata'||m==='intervals'){$('timerState').textContent=phase?`${phase.name} · ${fmt(timer.segmentRemaining)}`:'Ready'}else $('timerState').textContent=timer.running?'Running':'Ready'}
 
+$('amrapEnable').addEventListener('click',()=>{if(interrupted||!timer.remaining)return;timer.amrapEnabled=!timer.amrapEnabled;drawTimer();});
+function advanceAMRAP(delta){if(interrupted||mode()!=='amrap'||!timer.amrapEnabled||!timer.running)return;tick();if(!timer.running||!timer.remaining)return;timer.amrapCount=Math.max(0,(timer.amrapCount||0)+delta);drawTimer();}
+$('amrapNext').addEventListener('click',()=>advanceAMRAP(1));
+$('amrapUndo').addEventListener('click',()=>advanceAMRAP(-1));
 $('startCircuit').addEventListener('click',()=>{
   if(!activeWorkout&&mode()!=='circuit'||interrupted)return;
   stopTick();
