@@ -110,7 +110,7 @@ select,input{background:#141a20;border-color:#52616e;min-height:46px}.time{font-
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Station WOD">
-<style>.live-instructions{margin:8px auto 0;max-width:480px;text-align:left}.live-instructions summary{text-align:center;color:#aebbc7;font-size:13px;padding:8px;cursor:pointer}.live-instructions[hidden]{display:none!important}.live-instructions[open] summary{text-align:left}.live-instructions h4{margin:10px 0 3px}.mobility-emom .live-instructions summary{color:#79c5a1}</style></head><body><main><header class="top"><div class="brand"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 3 72 19V48Q65 66 40 77 15 66 8 48V19Z" fill="none" stroke="#ff9d32" stroke-width="3"/><path d="M40 14C45 29 59 31 58 46 58 58 49 65 40 65 27 65 20 55 22 45 23 39 29 33 32 29 30 42 38 43 40 35 43 28 42 20 40 14Z" fill="#ff9d32"/><path d="M40 40C44 48 49 50 46 57Q40 66 34 57 29 50 40 40" fill="#101419"/></svg><span>STATION WOD<small>TRAIN FOR THE CALL.</small></span></div><div class="eyebrow muted">CREW FITNESS</div></header><div style="text-align:right;font-size:10px;color:#aebbc7;margin:2px 0 8px">Build S2 · Exercise substitutions</div>
+<style>.live-instructions{margin:8px auto 0;max-width:480px;text-align:left}.live-instructions summary{text-align:center;color:#aebbc7;font-size:13px;padding:8px;cursor:pointer}.live-instructions[hidden]{display:none!important}.live-instructions[open] summary{text-align:left}.live-instructions h4{margin:10px 0 3px}.mobility-emom .live-instructions summary{color:#79c5a1}</style><style>.training-weight .weight-tracker{margin:6px 0;padding:10px;background:#202830;border:0}.weight-step{display:flex;align-items:center;gap:8px;margin:8px 0}.weight-step input{width:0;flex:1;min-width:0;text-align:center}.weight-step button{flex:0 0 48px;min-height:44px}.training-weight .save-weight-btn{width:100%;min-height:44px}</style></head><body><main><header class="top"><div class="brand"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 3 72 19V48Q65 66 40 77 15 66 8 48V19Z" fill="none" stroke="#ff9d32" stroke-width="3"/><path d="M40 14C45 29 59 31 58 46 58 58 49 65 40 65 27 65 20 55 22 45 23 39 29 33 32 29 30 42 38 43 40 35 43 28 42 20 40 14Z" fill="#ff9d32"/><path d="M40 40C44 48 49 50 46 57Q40 66 34 57 29 50 40 40" fill="#101419"/></svg><span>STATION WOD<small>TRAIN FOR THE CALL.</small></span></div><div class="eyebrow muted">CREW FITNESS</div></header><div style="text-align:right;font-size:10px;color:#aebbc7;margin:2px 0 8px">Build W1 · Training weights</div>
 <section id="today"><div class="hero" id="todayHero"><div class="eyebrow accent" id="dateLabel"></div><h1 id="workoutTitle">Loading workouts…</h1><div class="muted" id="workoutFocus"></div><div id="pills"></div><div class="status muted" id="syncStatus" role="status">Connecting to Google Sheets…</div><button class="btn wide" id="startWorkout">START WORKOUT</button></div><div class="panel" id="todayCircuit"><h2>Today's Workout</h2><div id="exercises"></div></div><button class="btn secondary wide" id="completeWorkout">✓ Mark workout complete</button><div id="recoveryDashboard" class="hide"><h2 class="dashboard-heading">Next scheduled workout</h2><div class="panel next-card" id="nextWorkoutCard"></div><h2 class="dashboard-heading">Stay ready</h2><div class="ready-grid"><button type="button" class="panel ready-link" id="recoveryMobility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><strong>Mobility</strong><span>Active recovery</span></button><button type="button" class="panel ready-link" id="recoveryTimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l3 2M9 2h6"/></svg><strong>Quick timer</strong><span>Train independently</span></button></div></div></section>
 <section id="week" class="hide"><h1>Training Schedule</h1><p class="muted">48/96 duty rotation · Select a date to preview training.</p><div class="panel month-panel"><div class="month-head"><button class="btn secondary" id="previousWeeks" type="button" aria-label="Previous month">‹</button><h2 id="calendarRange" aria-live="polite"></h2><button class="btn secondary" id="nextWeeks" type="button" aria-label="Next month">›</button></div><button class="btn secondary month-today" id="calendarToday" type="button">Today</button><div id="monthGrid" class="month-grid" role="group" aria-label="Calendar dates"></div><div class="month-legend"><span data-kind="strength">Strength</span><span data-kind="power">Power</span><span data-kind="endurance">Endurance</span><span data-kind="mobility">Mobility</span><span>✓ Completed</span></div></div><div id="weekItems"></div></section>
 <section id="timers" class="hide">
@@ -414,11 +414,36 @@ function updateSubstitution(panel,move,index,key){
  d.open=false;drawTimer();
  });body.append(b);});
 }
+function weightUnit(name){
+ const info=substitutionLibrary.find(e=>normalizeExercise(e.name)===normalizeExercise(name));
+ const n=name.toLowerCase(), equipment=String(info?.equipment||'').toLowerCase();
+ if(/\b(bodyweight|unweighted)\b/.test(n)||/\b(stretch|mobility|jump rope)\b/.test(n))return '';
+ if(/dumbbell/.test(n))return 'lb per dumbbell';
+ if(/barbell/.test(n))return 'lb total (including bar)';
+ if(/kettlebell/.test(n))return 'lb per kettlebell';
+ if(/sled|sandbag|weighted|medicine ball|wall ball|plate|trap bar|cable|machine/.test(n))return 'lb';
+ if(/dumbbell|barbell|kettlebell|sled|sandbag|medicine ball|plate|cable|machine/.test(equipment))return 'lb (record load consistently)';
+ return '';
+}
+function weightSummary(name){const w=getExerciseWeight(name);return 'Training weight'+(w?' · '+w.weight+' '+weightUnit(name):'');}
+function weightMarkup(name){
+ const unit=weightUnit(name);if(!unit)return '';
+ const previous=getExerciseWeight(name), key=escapeHTML(encodeURIComponent(name));
+ return `<details class="exercise-info live-instructions training-weight" data-weight-key="${key}"><summary>${escapeHTML(weightSummary(name))}</summary><div class="weight-tracker"><p class="small muted">${previous?'Last saved: '+escapeHTML(String(previous.weight))+' '+escapeHTML(unit):'No weight recorded'}</p><label class="small">${escapeHTML(unit)}<span class="weight-step"><button type="button" class="btn secondary weight-adjust" data-step="-5" aria-label="Decrease weight by 5 pounds">−</button><input type="number" min="0" step="any" inputmode="decimal" class="weight-input" value="${previous?escapeHTML(String(previous.weight)):''}" placeholder="Weight"><button type="button" class="btn secondary weight-adjust" data-step="5" aria-label="Increase weight by 5 pounds">+</button></span></label><button type="button" class="btn secondary save-weight-btn" data-exercise="${key}">Save weight</button></div></details>`;
+}
+function updateLiveWeight(panel,move,key){
+ let d=panel.querySelector('.training-weight');
+ const name=move?.[0], id=String(key)+'|'+name;
+ if(!name||!weightUnit(name)||activeWorkout?.focus?.toLowerCase().includes('mobility')||panel.classList.contains('mobility-emom')){d?.remove();return;}
+ if(d?.dataset.slot===id)return;
+ d?.remove();panel.insertAdjacentHTML('beforeend',weightMarkup(name));d=panel.querySelector('.training-weight');if(d)d.dataset.slot=id;
+}
 function updateMovementPanel(panel,copy,move,key,index){
   let content=panel.querySelector('.movement-live-copy');
   if(!content){panel.innerHTML='<div class="movement-live-copy"></div><details class="exercise-info live-instructions" hidden><summary>Exercise instructions</summary><div class="live-instructions-body"></div></details>';content=panel.querySelector('.movement-live-copy');}
   if(content.innerHTML!==copy)content.innerHTML=copy;
   updateSubstitution(panel,move,index,key);
+  updateLiveWeight(panel,move,key);
   const details=panel.querySelector('.live-instructions');
   details.hidden=!move;
   if(!move){details.open=false;delete details.dataset.move;return;}
@@ -449,13 +474,7 @@ function renderExercise([name, dose]) {
   return `<div class="exercise-entry">
     <div class="exercise"><strong>${escapeHTML(name)}</strong><span class="muted">${escapeHTML(shortDose)}</span></div>
 
-    <div class="weight-tracker">
-      <p class="small muted">Previous weight: ${previous ? escapeHTML(String(previous.weight)) + ' lb' : 'Not recorded'}</p>
-      <label class="small">Weight used (lb)
-        <input type="number" min="0" step="any" class="weight-input" data-exercise="${exerciseKey}" placeholder="Enter weight">
-      </label>
-      <button type="button" class="btn secondary save-weight-btn" data-exercise="${exerciseKey}">Save Weight</button>
-    </div>
+    ${weightMarkup(name)}
 
     <details class="exercise-info"><summary>Exercise instructions</summary>
       ${note ? `<p class="exercise-note small muted">${escapeHTML(note)}</p>` : ''}
@@ -465,6 +484,8 @@ function renderExercise([name, dose]) {
 }
 
 document.addEventListener('click', function(event) {
+  const adjust=event.target.closest('.weight-adjust');
+  if(adjust){const input=adjust.closest('.weight-tracker').querySelector('.weight-input');input.value=String(Math.max(0,(Number(input.value)||0)+Number(adjust.dataset.step)));return;}
   const button = event.target.closest('.save-weight-btn');
   if (!button) return;
 
@@ -473,16 +494,16 @@ document.addEventListener('click', function(event) {
   const weight = Number(input.value);
   const exerciseName = decodeURIComponent(button.dataset.exercise);
 
-  if (!input.value.trim() || !Number.isFinite(weight) || weight <= 0) {
-    alert('Please enter a valid weight greater than zero.');
+  if (!input.value.trim() || !Number.isFinite(weight) || weight < 0) {
+    alert('Please enter a valid nonnegative weight.');
     return;
   }
 
   try {
     saveExerciseWeight(exerciseName, weight);
 
-    tracker.querySelector('p').textContent =
-      'Previous weight: ' + weight + ' lb';
+    document.querySelectorAll('.training-weight').forEach(d=>{if(decodeURIComponent(d.dataset.weightKey)!==exerciseName)return;d.querySelector('summary').textContent=weightSummary(exerciseName);d.querySelector('p').textContent='Last saved: '+weight+' '+weightUnit(exerciseName);const field=d.querySelector('input');if(field!==document.activeElement)field.value=String(weight);});
+    tracker.closest('details').open=false;
 
     button.textContent = 'Saved!';
     setTimeout(() => {
