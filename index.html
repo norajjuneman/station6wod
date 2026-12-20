@@ -110,7 +110,7 @@ select,input{background:#141a20;border-color:#52616e;min-height:46px}.time{font-
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Station WOD">
-<style>.live-instructions{margin:8px auto 0;max-width:480px;text-align:left}.live-instructions summary{text-align:center;color:#aebbc7;font-size:13px;padding:8px;cursor:pointer}.live-instructions[hidden]{display:none!important}.live-instructions[open] summary{text-align:left}.live-instructions h4{margin:10px 0 3px}.mobility-emom .live-instructions summary{color:#79c5a1}</style></head><body><main><header class="top"><div class="brand"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 3 72 19V48Q65 66 40 77 15 66 8 48V19Z" fill="none" stroke="#ff9d32" stroke-width="3"/><path d="M40 14C45 29 59 31 58 46 58 58 49 65 40 65 27 65 20 55 22 45 23 39 29 33 32 29 30 42 38 43 40 35 43 28 42 20 40 14Z" fill="#ff9d32"/><path d="M40 40C44 48 49 50 46 57Q40 66 34 57 29 50 40 40" fill="#101419"/></svg><span>STATION WOD<small>TRAIN FOR THE CALL.</small></span></div><div class="eyebrow muted">CREW FITNESS</div></header><div style="text-align:right;font-size:10px;color:#aebbc7;margin:2px 0 8px">Build D3 · Collapsible exercise instructions</div>
+<style>.live-instructions{margin:8px auto 0;max-width:480px;text-align:left}.live-instructions summary{text-align:center;color:#aebbc7;font-size:13px;padding:8px;cursor:pointer}.live-instructions[hidden]{display:none!important}.live-instructions[open] summary{text-align:left}.live-instructions h4{margin:10px 0 3px}.mobility-emom .live-instructions summary{color:#79c5a1}</style></head><body><main><header class="top"><div class="brand"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 3 72 19V48Q65 66 40 77 15 66 8 48V19Z" fill="none" stroke="#ff9d32" stroke-width="3"/><path d="M40 14C45 29 59 31 58 46 58 58 49 65 40 65 27 65 20 55 22 45 23 39 29 33 32 29 30 42 38 43 40 35 43 28 42 20 40 14Z" fill="#ff9d32"/><path d="M40 40C44 48 49 50 46 57Q40 66 34 57 29 50 40 40" fill="#101419"/></svg><span>STATION WOD<small>TRAIN FOR THE CALL.</small></span></div><div class="eyebrow muted">CREW FITNESS</div></header><div style="text-align:right;font-size:10px;color:#aebbc7;margin:2px 0 8px">Build S2 · Exercise substitutions</div>
 <section id="today"><div class="hero" id="todayHero"><div class="eyebrow accent" id="dateLabel"></div><h1 id="workoutTitle">Loading workouts…</h1><div class="muted" id="workoutFocus"></div><div id="pills"></div><div class="status muted" id="syncStatus" role="status">Connecting to Google Sheets…</div><button class="btn wide" id="startWorkout">START WORKOUT</button></div><div class="panel" id="todayCircuit"><h2>Today's Workout</h2><div id="exercises"></div></div><button class="btn secondary wide" id="completeWorkout">✓ Mark workout complete</button><div id="recoveryDashboard" class="hide"><h2 class="dashboard-heading">Next scheduled workout</h2><div class="panel next-card" id="nextWorkoutCard"></div><h2 class="dashboard-heading">Stay ready</h2><div class="ready-grid"><button type="button" class="panel ready-link" id="recoveryMobility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><strong>Mobility</strong><span>Active recovery</span></button><button type="button" class="panel ready-link" id="recoveryTimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l3 2M9 2h6"/></svg><strong>Quick timer</strong><span>Train independently</span></button></div></div></section>
 <section id="week" class="hide"><h1>Training Schedule</h1><p class="muted">48/96 duty rotation · Select a date to preview training.</p><div class="panel month-panel"><div class="month-head"><button class="btn secondary" id="previousWeeks" type="button" aria-label="Previous month">‹</button><h2 id="calendarRange" aria-live="polite"></h2><button class="btn secondary" id="nextWeeks" type="button" aria-label="Next month">›</button></div><button class="btn secondary month-today" id="calendarToday" type="button">Today</button><div id="monthGrid" class="month-grid" role="group" aria-label="Calendar dates"></div><div class="month-legend"><span data-kind="strength">Strength</span><span data-kind="power">Power</span><span data-kind="endurance">Endurance</span><span data-kind="mobility">Mobility</span><span>✓ Completed</span></div></div><div id="weekItems"></div></section>
 <section id="timers" class="hide">
@@ -331,6 +331,7 @@ function parseDate(v){v=String(v||'').trim();if(/^\d{4}-\d{2}-\d{2}$/.test(v)){c
 function csvRows(raw){const rows=[];let row=[],field='',quoted=false;for(let i=0;i<raw.length;i++){const c=raw[i];if(c==='"'){if(quoted&&raw[i+1]==='"'){field+='"';i++}else quoted=!quoted}else if(c===','&&!quoted){row.push(field);field=''}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&raw[i+1]==='\n')i++;row.push(field);if(row.some(x=>x.trim()))rows.push(row);row=[];field=''}else field+=c}row.push(field);if(row.some(x=>x.trim()))rows.push(row);return rows}
 let warmupLibrary = new Map();
 let exerciseDetails = new Map();
+let substitutionLibrary = [];
 
 const normalizeExercise = name =>
   String(name || '').trim().toLowerCase();
@@ -363,6 +364,8 @@ async function loadWarmupLibrary() {
       Object.fromEntries(fields.map((field, i) => [field, indexes[i] < 0 ? '' : (row[indexes[i]] || '').trim()]))
     ]));
 
+    const column = (row, name) => (row[headers.indexOf(name)] || '').trim();
+    substitutionLibrary = rows.filter(row=>row[exerciseIndex]?.trim()).map(row=>({name:row[exerciseIndex].trim(),category:column(row,'category'),pattern:column(row,'movement pattern'),equipment:column(row,'equipment'),strength:column(row,'strength dose'),endurance:column(row,'endurance dose')}));
     warmupLibrary = new Map(
       rows
         .filter(row => row[exerciseIndex]?.trim())
@@ -378,10 +381,44 @@ async function loadWarmupLibrary() {
 }
 
 function shortExerciseDose(dose){return String(dose||'').split(' — ')[0];}
-function updateMovementPanel(panel,copy,move,key){
+function substitutionOptions(index){
+ const original=activeWorkout?.originalExercises?.[index];
+ if(!original)return [];
+ const source=substitutionLibrary.find(e=>normalizeExercise(e.name)===normalizeExercise(original[0]));
+ if(!source)return [];
+ const easier=normalizeExercise(exerciseDetails.get(normalizeExercise(original[0]))?.['easier alternative']);
+ const mobility=isMobilityWorkout(activeWorkout), power=/power/i.test(`${activeWorkout.focus} ${activeWorkout.title}`);
+ const doseKey=mode()==='amrap'?'endurance':'strength';
+ return substitutionLibrary.filter(e=>normalizeExercise(e.name)!==normalizeExercise(original[0]) && normalizeExercise(e.category)===normalizeExercise(source.category) && ((source.pattern&&normalizeExercise(e.pattern)===normalizeExercise(source.pattern))||normalizeExercise(e.name)===easier) && (mobility?mobilityPhase([e.name,'Controlled mobility'],0).key===mobilityPhase(original,0).key:e[doseKey]) && (!power||normalizeExercise(e.category)==='power')).map(e=>({name:e.name,dose:mobility?'Controlled mobility':e[doseKey]+(power&&String(original[1]).includes(' — ')?' — '+String(original[1]).split(' — ').slice(1).join(' — '):''),equipment:e.equipment}));
+}
+function updateSubstitution(panel,move,index,key){
+ let d=panel.querySelector('.live-substitution');
+ if(!d){d=document.createElement('details');d.className='exercise-info live-instructions live-substitution';d.innerHTML='<summary>Substitute exercise</summary><div class="sub-options"></div>';panel.append(d);}
+ d.hidden=!move||!Number.isInteger(index)||!!interrupted;
+ if(d.hidden){d.open=false;delete d.dataset.key;return;}
+ const id=String(key)+'|'+index+'|'+move.join('|')+'|'+timer.running+'|'+substitutionLibrary.length;
+ if(d.dataset.key===id)return;
+ const changed=d.dataset.slot!==String(key)+'|'+index+'|'+move.join('|');
+ d.dataset.key=id;d.dataset.slot=String(key)+'|'+index+'|'+move.join('|');if(changed)d.open=false;
+ const body=d.querySelector('.sub-options');body.replaceChildren();
+ const note=document.createElement('p');note.className='muted small';note.textContent=timer.running?'Pause the workout before changing exercises.':'Changes apply to this workout only. Check equipment and choose a comfortable load.';body.append(note);
+ if(timer.running)return;
+ const original=activeWorkout.originalExercises[index];
+ const options=substitutionOptions(index).filter(e=>normalizeExercise(e.name)!==normalizeExercise(move[0]));
+ if(original[0]!==move[0]||original[1]!==move[1])options.unshift({name:original[0],dose:original[1],equipment:''});
+ if(!options.length){const p=document.createElement('p');p.className='muted small';p.textContent='No suitable alternative in the published exercise library.';body.append(p);}
+ options.forEach(e=>{const b=document.createElement('button');b.type='button';b.className='btn secondary';b.textContent=e.name+' · '+shortExerciseDose(e.dose)+(e.equipment?' · '+e.equipment:'');b.addEventListener('click',()=>{
+ if(timer.running||interrupted||!timer.remaining||activeWorkout?.exercises[index]!==move)return;
+ activeWorkout.exercises[index]=[e.name,e.dose];
+ const entry=$('activeWorkoutExercises').children[index];if(entry)entry.outerHTML=renderExercise(activeWorkout.exercises[index]);
+ d.open=false;drawTimer();
+ });body.append(b);});
+}
+function updateMovementPanel(panel,copy,move,key,index){
   let content=panel.querySelector('.movement-live-copy');
   if(!content){panel.innerHTML='<div class="movement-live-copy"></div><details class="exercise-info live-instructions" hidden><summary>Exercise instructions</summary><div class="live-instructions-body"></div></details>';content=panel.querySelector('.movement-live-copy');}
   if(content.innerHTML!==copy)content.innerHTML=copy;
+  updateSubstitution(panel,move,index,key);
   const details=panel.querySelector('.live-instructions');
   details.hidden=!move;
   if(!move){details.open=false;delete details.dataset.move;return;}
@@ -484,7 +521,8 @@ const validModes=new Set(["countdown","circuit","emom","amrap","tabata","interva
 
 
 function showActiveWorkout(w){
-  activeWorkout=w;
+  activeWorkout=w ? {...w, exercises:w.exercises.map(m=>[...m]), originalExercises:(w.originalExercises||w.exercises).map(m=>[...m])} : null;
+  w=activeWorkout;
 
   $('activeWorkoutHeader').classList.toggle('hide',!w);
   $('activeWorkoutPanel').classList.toggle('hide',!w);
@@ -873,7 +911,7 @@ function drawAMRAP(panel,entries){
  const summary=`<p class="small muted">Completed rounds: ${rounds} · Completed movements: ${count} · Extra movements: ${index}</p>`;
  const current=moves[index],next=moves[(index+1)%n];
  const copy=!timer.remaining?`<div class="eyebrow accent">AMRAP RESULTS</div><h2>${rounds} rounds + ${index} movements</h2>${summary}`:!enabled?summary:`<div class="eyebrow accent">Round ${rounds+1} · Exercise ${index+1} of ${n}</div><h2>${escapeHTML(current[0])}</h2><div class="current-dose">${escapeHTML(shortExerciseDose(current[1]))}</div><p class="small muted">Next: ${escapeHTML(next[0])} — ${escapeHTML(shortExerciseDose(next[1]))}</p><div class="round-progress" aria-hidden="true">${moves.map((_,i)=>`<span class="${i===index?'now':i<index?'done':''}"></span>`).join('')}</div>`;
- updateMovementPanel(panel,copy,enabled&&timer.remaining?current:null,count);
+ updateMovementPanel(panel,copy,enabled&&timer.remaining?current:null,count,index);
  if(enabled&&timer.remaining&&entries[index]){entries[index].classList.add('current-emom');entries[index].setAttribute('aria-current','step');}
 }
 function drawTimer(){
@@ -907,7 +945,7 @@ const m=mode();$('timerDisplay').textContent=fmt(timer.remaining);let phase=time
  emomPanel.classList.remove('hide');
  const mp=guided?mobilityPhase(current,elapsed):null;
  const copy=`<div class="eyebrow accent">${interrupted?'INTERRUPTED · ':''}CURRENT MOVEMENT</div><h2>${escapeHTML(current[0])}</h2><div class="current-dose">${mp?mp.label+" · "+fmt(mp.left):escapeHTML(shortExerciseDose(current[1]))}</div>${mp?'<p class="small muted">Move gently; stop if painful. No rep target.</p>':''}<p class="small muted">${timer.remaining>left?'Next: '+escapeHTML(next[0])+' — '+escapeHTML(shortExerciseDose(next[1])):'FINAL MINUTE'}</p>`;
- updateMovementPanel(emomPanel,copy,current,minute);
+ updateMovementPanel(emomPanel,copy,current,minute,index);
  if(entries[index]){entries[index].classList.add('current-emom');entries[index].setAttribute('aria-current','step');}
  }
  }else if(m==='tabata'||m==='intervals'){$('timerState').textContent=phase?`${phase.name} · ${fmt(timer.segmentRemaining)}`:'Ready'}else $('timerState').textContent=timer.running?'':timer.hasStarted?'Paused':'Ready'}
