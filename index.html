@@ -67,6 +67,7 @@ select,input{background:#141a20;border-color:#52616e;min-height:46px}.time{font-
   margin-top: 4px;
 }
 
+#emomMovement{border:2px solid var(--ember);background:#ff9d3210;margin:10px 0 16px}#emomMovement h2{font-size:25px;margin:6px 0}#emomMovement .current-dose{font-size:19px;font-weight:750}#activeWorkoutExercises .exercise-entry.current-emom{border:2px solid var(--ember);background:#ff9d3218}#activeWorkoutExercises .exercise-entry.current-emom:before{color:var(--ember)}#activeWorkoutExercises .current-emom .exercise strong{color:#ffbb72}
 </style>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -795,6 +796,8 @@ function drawTimerAppearance(){
 function drawTimer(){
   drawTimerAppearance();
   const emomPanel=$('emomMovement');emomPanel.classList.add('hide');
+  const entries=$('activeWorkoutExercises').querySelectorAll('.exercise-entry');
+  entries.forEach(entry=>{entry.classList.remove('current-emom');entry.removeAttribute('aria-current');});
   $('startCircuit').classList.toggle('hide',timer.segments[0]?.name!=='WARMUP');
   $("interruptWorkout").classList.toggle("hide",!!interrupted||!activeWorkout||!timer.remaining||!timer.hasStarted);
     drawWarmupPlan();
@@ -814,7 +817,13 @@ const m=mode();$('timerDisplay').textContent=fmt(timer.remaining);let phase=time
  $('timerDisplayRing').setAttribute('stroke-dasharray',`${left/60*100} 100`);
  $('timerState').textContent=`Minute ${minute+1} of ${Math.ceil(total/60)} · ${fmt(timer.remaining)} total remaining`;
  const moves=activeWorkout?.exercises||[];
- if(moves.length){const current=moves[minute%moves.length],next=moves[(minute+1)%moves.length];emomPanel.classList.remove('hide');const copy=`CURRENT: ${current[0]} — ${current[1]}${timer.remaining>left?' | NEXT: '+next[0]:''}`;if(emomPanel.textContent!==copy)emomPanel.textContent=copy;}
+ if(moves.length){
+ const index=minute%moves.length,current=moves[index],next=moves[(minute+1)%moves.length];
+ emomPanel.classList.remove('hide');
+ const copy=`<div class="eyebrow accent">${interrupted?'INTERRUPTED · ':''}CURRENT MOVEMENT</div><h2>${escapeHTML(current[0])}</h2><div class="current-dose">${escapeHTML(current[1])}</div><p class="small muted">${timer.remaining>left?'UP NEXT: '+escapeHTML(next[0])+' — '+escapeHTML(next[1]):'FINAL MINUTE'}</p>`;
+ if(emomPanel.innerHTML!==copy)emomPanel.innerHTML=copy;
+ if(entries[index]){entries[index].classList.add('current-emom');entries[index].setAttribute('aria-current','step');}
+ }
  }else if(m==='tabata'||m==='intervals'){$('timerState').textContent=phase?`${phase.name} · ${fmt(timer.segmentRemaining)}`:'Ready'}else $('timerState').textContent=timer.running?'Running':'Ready'}
 
 $('startCircuit').addEventListener('click',()=>{
