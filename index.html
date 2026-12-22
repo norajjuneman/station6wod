@@ -210,7 +210,7 @@ main:has(#today:not(.hide)) .top{padding:20px 16px 0;height:clamp(175px,42vw,250
 <p class="small muted">Reassess readiness after the call. Warm up again if needed before resuming.</p>
 <button class="btn wide" id="resumeInterrupted">Resume Workout</button>
 <button class="btn secondary wide" id="rewarmInterrupted">Warm Up Again Before Resuming</button>
-<div id="recoveryWarmupPanel" class="panel hide"><div class="eyebrow accent">RECOVERY WARMUP</div><div class="timer-dial" id="recoveryTimeDial"><svg viewBox="0 0 240 240" aria-hidden="true"><circle class="track" cx="120" cy="120" r="112" fill="none" stroke-width="7"/><circle class="progress" id="recoveryTimeRing" cx="120" cy="120" r="112" fill="none" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/></svg><span class="dial-label" id="recoveryTimeLabel">RECOVERY</span><div class="time" id="recoveryTime" aria-live="off">03:00</div><span class="dial-caption">TIME REMAINING</span></div><h3 id="recoveryMovement"></h3><div id="recoveryMoves"></div><button class="btn emergency wide" id="interruptRecovery">INTERRUPT — RESPONDING TO CALL</button><button class="btn secondary wide" id="skipRecovery">Skip Recovery Warmup</button></div>
+<div id="recoveryWarmupPanel" class="panel hide"><div class="eyebrow accent">RECOVERY WARMUP</div><div class="timer-dial" id="recoveryTimeDial"><svg viewBox="0 0 240 240" aria-hidden="true"><circle class="track" cx="120" cy="120" r="112" fill="none" stroke-width="7"/><circle class="progress" id="recoveryTimeRing" cx="120" cy="120" r="112" fill="none" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/></svg><span class="dial-label" id="recoveryTimeLabel">RECOVERY</span><div class="time" id="recoveryTime" aria-live="off">03:00</div><span class="dial-caption">TIME REMAINING</span></div><h3 id="recoveryMovement"></h3><details class="warmup-sequence" id="recoveryInstructions"><summary>Instructions</summary><p id="recoveryInstructionText" class="small"></p><p id="recoveryFormCues" class="small muted"></p></details><div id="recoveryMoves"></div><button class="btn emergency wide" id="interruptRecovery">INTERRUPT — RESPONDING TO CALL</button><button class="btn secondary wide" id="skipRecovery">Skip Recovery Warmup</button></div>
 <button class="btn secondary wide" id="partialInterrupted">Save Partial Workout</button>
 <button class="btn secondary wide" id="discardInterrupted">Discard Interrupted Workout</button>
 </div>
@@ -220,7 +220,7 @@ main:has(#today:not(.hide)) .top{padding:20px 16px 0;height:clamp(175px,42vw,250
   <h2 id="warmupMovement">Ready</h2>
   <div id="warmupMovementTime" class="muted"></div></div>
   <p id="warmupNextMovement" class="small muted"></p>
-  <details class="warmup-sequence"><summary>View full warmup sequence</summary><div id="warmupPlanList"></div></details>
+  <details class="warmup-sequence" id="warmupInstructions"><summary>Instructions</summary><p id="warmupInstructionText" class="small"></p><p id="warmupFormCues" class="small muted"></p></details><details class="warmup-sequence"><summary>View full warmup sequence</summary><div id="warmupPlanList"></div></details>
 </div>
   <details class="console-options"><summary>Workout settings</summary><button class="btn secondary wide hide" id="amrapEnable" type="button" aria-pressed="false">Enable movement tracking</button><button class="btn secondary wide" id="timerReset">Reset timer</button><div class="timer-utilities"><button class="btn secondary wide" id="soundToggle" type="button" aria-pressed="true">🔊 Sound: ON</button>
   <p id="wakeLockStatus" class="small muted"
@@ -943,6 +943,23 @@ return [{name:mode().toUpperCase(),seconds:circuit}];
   }
 const m=mode();if(m==='tabata'||m==='intervals'){const rounds=num('timerRounds',1,100),work=num('workSec',1,600),rest=Math.min(600,Math.max(0,Number($('restSec').value)||0)),out=[];for(let i=0;i<rounds;i++){out.push({name:`WORK · Round ${i+1}/${rounds}`,seconds:work});if(rest&&i<rounds-1)out.push({name:`REST · Round ${i+1}/${rounds}`,seconds:rest})}return out}return [{name:m.toUpperCase(),seconds:num('duration',1,180)*60}]}
 function fmt(n){n=Math.max(0,Math.ceil(n));return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`}
+function drawWarmupInstructions(prefix, name) {
+  const key = normalizeExercise(name);
+  const aliases = {'easy march in place':'march in place','shoulder circles':'arm circles','gentle hip circles':'hip cars'};
+  const fallback = {
+    'easy march in place': ['March gently in place, alternating knees and swinging your arms naturally.', 'Stay upright and use a comfortable pace.'],
+    'shoulder circles': ['Stand tall and make small, controlled arm circles in both directions.', 'Keep shoulders relaxed and avoid painful ranges.'],
+    'gentle hip circles': ['Stand with feet hip-width apart and gently circle your pelvis in both directions.', 'Keep the movement small and comfortable.']
+  };
+  const details = exerciseDetails.get(key) || (key !== 'gentle hip circles' ? exerciseDetails.get(aliases[key]) : null);
+  const instructions = details?.instructions || fallback[key]?.[0] || 'Instructions unavailable for this movement. Skip it if you are unfamiliar with the technique.';
+  const cues = details?.['form cues'] || fallback[key]?.[1] || '';
+  const panel = $(prefix+'Instructions');
+  if (panel.dataset.movement !== key) { panel.dataset.movement = key; }
+  $(prefix+'InstructionText').textContent = instructions;
+  $(prefix+'FormCues').textContent = cues;
+  $(prefix+'FormCues').classList.toggle('hide', !cues);
+}
 function drawWarmupPlan() {
   const plan = timer.warmupPlan || [];
   const phase = timer.segments[0]?.name;
@@ -956,7 +973,7 @@ function drawWarmupPlan() {
     'hide', !visible
   );
 
-  if (!visible) return;
+  if (!visible) { $('warmupInstructions').open = false; return; }
 
   const total = plan.reduce(
     (sum, move) => sum + move.seconds, 0
@@ -985,6 +1002,7 @@ function drawWarmupPlan() {
   const next = plan[index + 1];
 
   $('warmupMovement').textContent = current.name;
+  drawWarmupInstructions('warmup', current.name);
 
   $('warmupMovementTime').textContent =
     fmt(current.seconds - elapsed) + ' remaining';
@@ -1239,6 +1257,7 @@ function tickRecovery(){
   if(index!==r.index){if(r.index!==-1)playAlert('movement');r.index=index;
     $('recoveryMoves').innerHTML=r.plan.map((m,i)=>`<div class="exercise"><strong class="${i===index?'accent':'muted'}">${escapeHTML(m.name)}</strong><span>${fmt(m.seconds)}</span></div>`).join('');}
   $('recoveryMovement').textContent=r.plan[index].name+' · '+fmt(r.plan[index].seconds-elapsed);
+  drawWarmupInstructions('recovery', r.plan[index].name);
 }
 $('rewarmInterrupted').addEventListener('click',()=>{
   if(!interrupted||recoveryRun)return;
